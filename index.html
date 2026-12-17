@@ -276,11 +276,11 @@ function normalize(raw){
  s.math=Object.assign(defaultState().math,obj(s.math));
  ["rounds","custom","tricksPractised"].forEach(k=>{if(!Array.isArray(s.math[k]))s.math[k]=[]});
  if(!Array.isArray(s.subjects))s.subjects=defaultState().subjects;
- s.subjects=s.subjects.filter(x=>x&&typeof x==="object").map(x=>({id:x.id||uid(),name:String(x.name||"Subject"),weak:!!x.weak,
-  chapters:(Array.isArray(x.chapters)?x.chapters:[]).filter(c=>c&&typeof c==="object").map(c=>({id:c.id||uid(),name:String(c.name||"Chapter"),status:c.status||(c.done?"Done":"Not Started"),weak:!!c.weak,revisedRound:c.revisedRound||0,lastRevised:c.lastRevised||""}))}));
+ s.subjects=s.subjects.filter(x=>x&&typeof x==="object").map(x=>({...x,id:x.id||uid(),name:String(x.name||"Subject"),weak:!!x.weak,
+  chapters:(Array.isArray(x.chapters)?x.chapters:[]).filter(c=>c&&typeof c==="object").map(c=>({...c,id:c.id||uid(),name:String(c.name||"Chapter"),status:c.status||(c.done?"Done":"Not Started"),weak:!!c.weak,revisedRound:c.revisedRound||0,lastRevised:c.lastRevised||""}))}));
  if(!Array.isArray(s.decks))s.decks=defaultState().decks;
- s.decks=s.decks.filter(d=>d&&typeof d==="object").map(d=>({id:d.id||uid(),name:String(d.name||"Deck"),
-  cards:(Array.isArray(d.cards)?d.cards:[]).filter(c=>c&&typeof c==="object").map(c=>({id:c.id||uid(),q:String(c.q||""),a:String(c.a||""),wrongs:Array.isArray(c.wrongs)?c.wrongs:[]}))}));
+ s.decks=s.decks.filter(d=>d&&typeof d==="object").map(d=>({...d,id:d.id||uid(),name:String(d.name||"Deck"),
+  cards:(Array.isArray(d.cards)?d.cards:[]).filter(c=>c&&typeof c==="object").map(c=>({...c,id:c.id||uid(),q:String(c.q||""),a:String(c.a||""),wrongs:Array.isArray(c.wrongs)?c.wrongs:[]}))}));
  /* APK default theme is Light; earlier web builds forced Dark. Migrate once. */
  if(!(raw.settings&&raw.settings.themeMigratedV2)){s.settings.theme="light";s.settings.themeMigratedV2=true}
  if(raw&&raw.theme&&!raw.settings)s.settings.theme=raw.theme;
@@ -341,8 +341,9 @@ $("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
 function submitForm(){const vals={};document.querySelectorAll("[id^='f-']").forEach(el=>{vals[el.id.slice(2)]=el.type==="checkbox"?el.checked:el.value});
  if(formCb&&formCb(vals)!==false)closeModal()}
 function confirmBox(title,body,cb,label="Delete"){
- openForm(title,[{k:"_b",label:body,type:"checkbox",value:true}],()=>{cb()},label);
- const el=$("f-_b");if(el&&el.closest){const it=el.closest(".item");if(it)it.style.display="none"}
+ openForm(title,[],()=>{cb()},label);
+ if(body){const el=document.createElement("p");el.className="muted";el.textContent=body;
+  const sheet=$("sheet");sheet.insertBefore(el,sheet.children[1]||null)}
 }
 function toRecycle(kind,label,data){state.recycle.unshift({id:uid(),kind,label,data,ts:Date.now()})}
 function studyOn(date){return state.focusLog.filter(f=>f.date===date).reduce((s,f)=>s+f.minutes,0)}
@@ -596,7 +597,10 @@ function slotForm(slot,isTimetable){
   if(!v.title.trim()&&!v.subject){toast("Enter a title or choose a subject");return false}
   if(v.start===v.end){toast("Start and end time cannot be the same");return false}
   const data={title:v.title.trim()||v.subject,subject:v.subject,start:v.start,end:v.end,priority:v.priority};
-  if(isTimetable){data.day=parseInt(v.day);if(slot)Object.assign(slot,data);else state.timetable.push({id:uid(),...data})}
+  if(isTimetable){data.day=parseInt(v.day);
+   if(slot&&Array.isArray(slot.weekdays)&&data.day===slot.day){data.weekdays=slot.weekdays;data.startDate=slot.startDate;data.endDate=slot.endDate;data.color=slot.color;data.sourceId=slot.sourceId}
+   else if(slot){data.weekdays=undefined;data.startDate=undefined;data.endDate=undefined}
+   if(slot)Object.assign(slot,data);else state.timetable.push({id:uid(),...data})}
   else{data.date=v.date;if(slot)Object.assign(slot,data);else state.planSlots.push({id:uid(),status:"Pending",...data})}
   save();render()});
  if(slot){const b=document.createElement("button");b.className="red";b.style.cssText="width:100%;margin-top:10px";b.textContent="Delete";
@@ -613,7 +617,7 @@ function scrPlan(){
  `<div class="row"><button class="secondary small" onclick="shiftPlan(-1)">‹ Previous day</button>
  <button class="secondary small grow" onclick="planDate=todayStr();render()">Today</button>
  <button class="secondary small" onclick="shiftPlan(1)">Next day ›</button></div>
- <div class="row" style="margin-top:8px"><input type="date" class="grow" value="${planDate}" min="2026-12-17" max="2027-12-31" onchange="if(this.value){planDate=this.value;render()}"></div>
+ <div class="row" style="margin-top:8px"><input type="date" class="grow" value="${planDate}" min="2020-01-01" max="2035-12-31" onchange="if(this.value){planDate=this.value;render()}"></div>
  ${bankPhase(planDate)?`<div class="muted small" style="margin-top:8px">${esc(bankPhase(planDate).label)} · 17 Dec 2026 – 31 Dec 2027 schedule</div>`:""}<div style="height:12px"></div>
  <div class="card"><div class="row"><div class="grow"><div class="muted">Goal (today's plan)</div>
  <b>${fmtMin(doneMin)} / ${fmtMin(plannedMin)} planned</b><div class="muted small">Daily goal ${fmtMin(state.profile.dailyGoalMin)} · Studied ${fmtMin(studyOn(planDate))}</div></div>
@@ -642,10 +646,11 @@ function toggleSlot(id){const s=state.planSlots.find(x=>x.id===id);if(!s)return;
  save();render()}
 function fillFromTimetable(){
  const dow=new Date(planDate+"T00:00:00").getDay();
- const src=state.timetable.filter(t=>t.day===-1||t.day===dow);
+ const src=state.timetable.filter(t=>(Array.isArray(t.weekdays)&&t.weekdays.length?t.weekdays.includes(dow):(t.day===-1||t.day===dow))
+  &&(!t.startDate||planDate>=t.startDate)&&(!t.endDate||planDate<=t.endDate));
  if(!src.length){toast("No time slots");return}
  let added=0;src.forEach(t=>{if(!state.planSlots.some(s=>s.date===planDate&&s.start===t.start&&s.title===t.title)){
-  state.planSlots.push({id:uid(),date:planDate,start:t.start,end:t.end,title:t.title,subject:t.subject,priority:"Medium",status:"Pending"});added++}});
+  state.planSlots.push({id:uid(),date:planDate,start:t.start,end:t.end,title:t.title,subject:t.subject,priority:"Medium",status:"Pending",fromTimetable:t.sourceId||t.id});added++}});
  save();render();toast(added?"Add slots from timetable — done":"Plan already has every timetable slot");
 }
 function copyPlanNext(){const src=state.planSlots.filter(s=>s.date===planDate);if(!src.length){toast("No plan for this day");return}
@@ -669,10 +674,10 @@ function scrTimetable(){
  const order=[-1,1,2,3,4,5,6,0];
  return backHead("Timetable")+`<p class="muted">Add Time Slot for every day, then Fill from timetable in My Plan.</p>`+
  (state.timetable.length?order.map(day=>{
-  const slots=state.timetable.filter(t=>t.day===day).sort((a,b)=>a.start.localeCompare(b.start));
+  const slots=state.timetable.filter(t=>Array.isArray(t.weekdays)&&t.weekdays.length?(day===-1?t.weekdays.length===7:t.weekdays.length<7&&t.weekdays.includes(day)):(t.day===day)).sort((a,b)=>a.start.localeCompare(b.start));
   if(!slots.length)return"";
   return `<div class="card"><h2>${day===-1?"Daily":DAYS[day]}</h2>${slots.map(t=>`<div class="item">
-   <span class="badge">${fmtTime(t.start)} – ${fmtTime(t.end)}</span><b class="grow">${esc(t.title)}</b>
+   <span class="badge">${fmtTime(t.start)} – ${fmtTime(t.end)}</span><div class="grow"><b>${esc(t.title)}</b>${t.startDate||t.endDate?`<div class="muted small">${esc(t.startDate||"")} – ${esc(t.endDate||"")}</div>`:""}</div>
    <button class="secondary small" onclick="slotForm(state.timetable.find(x=>x.id==='${t.id}'),true)">Edit</button></div>`).join("")}</div>`;
  }).join(""):emptyState("No time slots"))+
  `<button style="width:100%" onclick="slotForm(null,true)">Add Time Slot</button>`;
@@ -790,7 +795,7 @@ function scrSyllabus(){
   ${chs.length?chs.map(c=>`<div class="item">
    <button class="circle ${c.status==="Done"?"done":""}" onclick="cycleChapter('${s.id}','${c.id}')">${c.status==="Done"?"✓":c.status==="In Progress"?"◐":""}</button>
    <div class="grow"><span class="${c.status==="Done"?"doneText":""}">${esc(c.name)}</span>
-   <div class="muted small">${esc(c.status)}${c.weak?" · Weak":""}${c.lastRevised?" · Last revised in round "+c.revisedRound:""}</div></div>
+   <div class="muted small">${esc(c.status)}${c.progress?` · ${c.progress}%`:""}${c.weak?" · Weak":""}${c.lastRevised?" · Last revised in round "+c.revisedRound:""}</div></div>
    <button class="secondary small" onclick="chapterOptions('${s.id}','${c.id}')">⋯</button></div>`).join("")
    :emptyState("No chapters yet")}
   <p><button class="secondary small" onclick="addChapters('${s.id}')">Add Chapters</button></p></div>`;
@@ -1516,7 +1521,7 @@ function scrSettings(){
  <input type="file" accept="application/json" hidden onchange="importData(event)"></label></div>
  <div class="row" style="margin-top:10px"><button class="secondary grow" onclick="copyBackup()">Copy backup to clipboard</button>
  <button class="secondary grow" onclick="importClipboard()">Import from clipboard</button></div>
- <p class="muted small">Save a backup file (JSON) · Restore from a backup file</p></div>
+ <p class="muted small">Save a backup file (JSON) · Import Data accepts the Android APK backup (apex-backup-*.json) and web backups. APK data merges with your schedule and chapters, then syncs if you are logged in.</p></div>
  <div class="card"><div class="row"><h2 class="grow">Recycle Bin</h2>
  ${state.recycle.length?`<button class="secondary small" onclick="emptyBin()">Empty recycle bin?</button>`:""}</div>
  <p class="muted">Deleted subjects and exams appear here. Restore or permanently delete.</p>
@@ -1538,15 +1543,340 @@ function deleteBin(id){confirmBox("Delete forever?","This cannot be undone.",()=
  state.recycle=state.recycle.filter(x=>x.id!==id);save();render()})}
 function emptyBin(){confirmBox("Empty recycle bin?","Everything here will be deleted permanently.",()=>{
  state.recycle=[];save();render()},"Empty recycle bin?")}
+/* ---------- Android APK backup import (format: apex-backup, version 2) ----------
+   The APK exports dicts keyed by id: data.{settings.app,subjects,chapters,
+   exams,plan,timetable,attendance,accounts,transactions,albums,photos,
+   decks,cards,results,focus,math_sessions,math,meta} plus top-level
+   todos[]/notes[]. Import MERGES into the current web state (banking
+   schedule + 305 chapters stay), de-duplicates by sourceId and by meaning,
+   and the imported progress wins. Nothing is embedded in the page; the
+   file is read on the user's device and then synced to their account. */
+const APK_SUBJECT_ALIAS={"quant":"Quant (Prelims)","banking ga":"Banking Awareness",
+ "current affairs":"GA / Current Affairs","computer":"Computer Awareness",
+ "pyq":"Mocks & PYQ","mock tests":"Mocks & PYQ","advance puzzle":"Reasoning",
+ "advance di":"Quant (Mains)"};
+/* "original subject|chapter" (lowercase) -> [target subject, target chapter] */
+const APK_CHAPTER_ALIAS={
+ "quant|number series (missing & wrong)":["Quant (Prelims)","Number Series (Missing Number)"],
+ "quant|hcf & lcm":["Quant (Prelims)","LCM & HCF"],
+ "quant|profit, loss & discount":["Quant (Prelims)","Profit & Loss"],
+ "quant|permutation & combination":["Quant (Prelims)","Permutation & Combination (Basic)"],
+ "quant|probability":["Quant (Prelims)","Probability (Basic)"],
+ "quant|data sufficiency":["Quant (Prelims)","Data Sufficiency (Quant)"],
+ "quant|quantity comparison":["Quant (Prelims)","Quantity Comparison (Q1 vs Q2)"],
+ "reasoning|floor & flat puzzles":["Reasoning","Floor Based Puzzles"],
+ "reasoning|input-output (machine)":["Reasoning","Input-Output (Machine) (Attempt Last)"],
+ "reasoning|data sufficiency":["Reasoning","Data Sufficiency (Reasoning)"],
+ "reasoning|statement & assumption":["Reasoning","Critical Reasoning: Assumption"],
+ "reasoning|statement & conclusion":["Reasoning","Critical Reasoning: Conclusion"],
+ "reasoning|cause & effect":["Reasoning","Critical Reasoning: Cause & Effect"],
+ "reasoning|strengthening & weakening arguments":["Reasoning","Critical Reasoning: Strengthen & Weaken"],
+ "reasoning|inequalities (direct & coded)":["Reasoning","Inequalities (Direct)"],
+ "english|error spotting":["English","Error Detection"],
+ "english|fillers (single & double)":["English","Fill in the Blanks"],
+ "english|para jumbles":["English","Para Jumbles (Attempt Last)"],
+ "english|vocabulary (synonyms & antonyms)":["English","Synonyms & Antonyms"],
+ "english|descriptive: essay & letter writing":["Descriptive (English)","Essay: Universal Format"],
+ "banking ga|rbi: functions & structure":["Banking Awareness","Reserve Bank of India (RBI)"],
+ "banking ga|government schemes":["Banking Awareness","Government Schemes (Banking)"],
+ "banking ga|financial markets (money & capital)":["Banking Awareness","Money Market & Capital Market"],
+ "banking ga|budget & economic survey":["Banking Awareness","Budget & Economic Survey Terms"],
+ "current affairs|daily news (last 6 months)":["GA / Current Affairs","Current Affairs: Last 6 Months"],
+ "current affairs|appointments & resignations":["GA / Current Affairs","Appointments"],
+ "current affairs|sports":["GA / Current Affairs","Sports News"],
+ "current affairs|static gk: capitals & currencies":["GA / Current Affairs","Static: Capitals & Currencies"],
+ "current affairs|static gk: national parks & dams":["GA / Current Affairs","Static: National Parks"],
+ "insurance|irdai: role & functions":["Insurance","IRDAI & Insurance Regulation"],
+ "computer|fundamentals & history":["Computer Awareness","Computer Fundamentals (SSC PDF)"],
+ "computer|software & operating systems":["Computer Awareness","Operating System"],
+ "computer|internet & email":["Computer Awareness","Internet Basics"],
+ "computer|computer security & viruses":["Computer Awareness","Cyber Security"],
+ "advance puzzle|floor + flat puzzles":["Reasoning","Floor Based Puzzles"],
+ "advance puzzle|box stacking":["Reasoning","Box Puzzles"],
+ "advance puzzle|day / month scheduling":["Reasoning","Month / Day / Year Puzzles"],
+ "advance di|tabular di":["Quant (Mains)","Mains DI: Tabular DI"],
+ "advance di|bar graph di":["Quant (Mains)","Mains DI: Bar Graph DI"],
+ "advance di|line graph di":["Quant (Mains)","Mains DI: Line Graph DI"],
+ "advance di|pie chart di":["Quant (Mains)","Mains DI: Pie Chart DI"],
+ "advance di|caselet di":["Quant (Mains)","Mains DI: Caselet (Advanced)"],
+ "advance di|missing di":["Quant (Mains)","Mains DI: Missing DI (Advanced)"],
+ "advance di|radar / web di":["Quant (Mains)","Mains DI: Radar / Web DI (Advanced)"],
+ "advance di|arithmetic di":["Quant (Mains)","Mains DI: Arithmetic DI"],
+ "advance di|logical di":["Quant (Mains)","Mains DI: Logical DI"],
+ "advance di|data sufficiency di":["Quant (Mains)","Data Sufficiency (Mains)"],
+ "mock tests|deep mock analysis":["Mocks & PYQ","Mock Analysis & Weak Chapter Redo"]};
+const _norm=s=>String(s||"").trim().toLowerCase().replace(/\s+/g," ");
+const _dict=v=>(v&&typeof v==="object"&&!Array.isArray(v))?Object.values(v).filter(x=>x&&typeof x==="object"):[];
+const _mins2time=m=>{m=Math.max(0,Math.min(1439,Math.round(+m||0)));
+ return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+const _dateOnly=s=>{const m=String(s||"").match(/^\d{4}-\d{2}-\d{2}/);return m?m[0]:""};
+const _timeOnly=s=>{const m=String(s||"").match(/T(\d{2}:\d{2})/);return m?m[1]:""};
+const _cap=s=>{s=String(s||"");return s?s[0].toUpperCase()+s.slice(1):s};
+function isApkBackup(j){return !!(j&&typeof j==="object"&&j.data&&typeof j.data==="object"
+ &&(j.format==="apex-backup"||(j.data.subjects&&!Array.isArray(j.data.subjects)&&j.data.settings)))}
+function apkBackupSummary(j){const d=j.data||{};
+ const live=_dict(d.subjects).filter(s=>!s.deletedAt).length;
+ return `${live} subjects, ${Object.keys(d.chapters||{}).length} chapters, ${Object.keys(d.plan||{}).length} plan slots, ${Object.keys(d.timetable||{}).length} timetable slots, ${Object.keys(d.exams||{}).length} exams, ${Object.keys(d.decks||{}).length} decks. It merges with your current schedule and chapters (nothing is deleted), then syncs if you are logged in.`}
+function importApkBackup(j){
+ const d=j.data||{},stats={subjects:0,chapters:0,plan:0,timetable:0,exams:0,accounts:0,
+  records:0,decks:0,cards:0,attendance:0,math:0,tasks:0,notes:0,albums:0,results:0,skipped:0};
+ const src=id=>"apex-apk:"+id;
+ /* --- settings / profile --- */
+ const app=(d.settings&&d.settings.app)||{};
+ if(app.name)state.profile.name=app.name;
+ if(app.institute)state.profile.institute=app.institute;
+ if(app.program)state.profile.classProgram=app.program;
+ if(app.targetExam)state.profile.targetExam=app.targetExam;
+ ["email","regNo","rollNo","avatarB64"].forEach(k=>{if(app[k])state.profile[k]=app[k]});
+ if(Array.isArray(app.weeklyGoals)&&app.weeklyGoals.length){
+  state.profile.weeklyGoals=app.weeklyGoals;
+  const g=+app.weeklyGoals[(new Date().getDay()+6)%7]; /* weeklyGoals: Mon..Sun */
+  if(g>0)state.profile.dailyGoalMin=g;}
+ if(app.name)state.profile.onboarded=true;
+ if(["system","light","dark"].includes(app.themeMode))state.settings.theme=app.themeMode;
+ state.settings.themeMigratedV2=true;
+ if(app.pomodoroWork)state.settings.pomo.focus=+app.pomodoroWork;
+ if(app.pomodoroShort)state.settings.pomo.short=+app.pomodoroShort;
+ if(app.pomodoroLong)state.settings.pomo.long=+app.pomodoroLong;
+ if(app.pomodoroLongEvery)state.settings.pomo.longAfter=+app.pomodoroLongEvery;
+ if(app.autoStartBreaks!==undefined)state.settings.pomo.autoBreak=!!app.autoStartBreaks;
+ if(app.dailyReminder!==undefined)state.settings.dailyReminder=!!app.dailyReminder;
+ if(app.dailyReminderAt!==undefined&&app.dailyReminderAt!==null)
+  state.settings.dailyReminderTime=_mins2time(app.dailyReminderAt);
+ if(app.slotReminders!==undefined)state.settings.notifPlan=!!app.slotReminders;
+ ["currency","cardColor","installedAt"].forEach(k=>{if(app[k]!==undefined)state.settings[k]=app[k]});
+ if(app.revisionRound)state.revisionRound=Math.max(state.revisionRound||1,+app.revisionRound);
+ /* --- subjects + chapters --- */
+ const subjByName={},subjNameByApkId={};
+ state.subjects.forEach(s=>subjByName[_norm(s.name)]=s);
+ const ensureSubject=name=>{const key=_norm(name);
+  if(!subjByName[key]){const s={id:uid(),name,weak:false,chapters:[]};
+   state.subjects.push(s);subjByName[key]=s;stats.subjects++}
+  return subjByName[key]};
+ const apkSubjects=_dict(d.subjects).sort((a,b)=>(a.order||0)-(b.order||0));
+ apkSubjects.forEach(s=>{
+  const target=APK_SUBJECT_ALIAS[_norm(s.name)]||s.name;
+  subjNameByApkId[s.id]=target;
+  if(s.deletedAt){stats.skipped++;return}
+  const sub=ensureSubject(target);
+  if(s.isWeak)sub.weak=true;
+  if(s.color!==undefined&&sub.color===undefined)sub.color=s.color;
+  if(s.order!==undefined&&sub.order===undefined)sub.order=s.order;
+ });
+ const statusMap={done:"Done",inprogress:"In Progress",notstarted:"Not Started",
+  "in progress":"In Progress","not started":"Not Started",completed:"Done",pending:"Not Started"};
+ const rank={"Not Started":0,"In Progress":1,"Done":2};
+ const apkSubjectName={};apkSubjects.forEach(s=>apkSubjectName[s.id]=s.name);
+ _dict(d.chapters).sort((a,b)=>(a.order||0)-(b.order||0)).forEach(c=>{
+  const origSubj=apkSubjectName[c.subjectId];
+  if(!origSubj){stats.skipped++;return}
+  const alias=APK_CHAPTER_ALIAS[_norm(origSubj)+"|"+_norm(c.name)];
+  const sub=ensureSubject(alias?alias[0]:(subjNameByApkId[c.subjectId]||origSubj));
+  const name=alias?alias[1]:c.name;
+  let ch=sub.chapters.find(x=>x.sourceId===src(c.id))
+      ||sub.chapters.find(x=>_norm(x.name)===_norm(name));
+  let status=statusMap[_norm(c.status).replace(/\s/g,"")]||statusMap[_norm(c.status)]||"Not Started";
+  const progress=Math.max(0,Math.min(100,+c.progress||0));
+  if(progress>=100)status="Done";else if(progress>0&&status==="Not Started")status="In Progress";
+  if(!ch){ch={id:uid(),name,status,weak:false,revisedRound:0,lastRevised:""};
+   sub.chapters.push(ch);stats.chapters++}
+  if(rank[status]>rank[ch.status||"Not Started"])ch.status=status; /* imported progress wins */
+  ch.progress=Math.max(ch.progress||0,progress,ch.status==="Done"?100:0);
+  ch.revisedRound=Math.max(ch.revisedRound||0,+c.revisedRound||0);
+  if(Array.isArray(c.notes)&&c.notes.length)ch.notes=c.notes;
+  if(c.order!==undefined&&ch.order===undefined)ch.order=c.order;
+  ch.sourceId=src(c.id);
+ });
+ /* --- timetable (weekdays: APK Mon=1..Sun=7 -> web JS Sun=0..Sat=6) --- */
+ _dict(d.timetable).forEach(t=>{
+  const weekdays=(Array.isArray(t.weekdays)?t.weekdays:[]).map(x=>+x%7);
+  const entry={title:t.title||"Study",start:_mins2time(t.start),end:_mins2time(t.end),
+   subject:subjNameByApkId[t.subjectId]||"",weekdays,
+   day:weekdays.length===7?-1:(weekdays[0]??-1),
+   startDate:_dateOnly(t.startDate),endDate:_dateOnly(t.endDate),color:t.color,sourceId:src(t.id)};
+  const exist=state.timetable.find(x=>x.sourceId===entry.sourceId)
+   ||state.timetable.find(x=>_norm(x.title)===_norm(entry.title)&&x.start===entry.start&&x.end===entry.end
+      &&JSON.stringify([...(x.weekdays||[])].sort())===JSON.stringify([...weekdays].sort())
+      &&(x.startDate||"")===entry.startDate&&(x.endDate||"")===entry.endDate);
+  if(exist)Object.assign(exist,entry);else{state.timetable.push({id:uid(),...entry});stats.timetable++}
+ });
+ /* --- plan slots --- */
+ _dict(d.plan).forEach(p=>{
+  const date=_dateOnly(p.day);if(!date){stats.skipped++;return}
+  const entry={date,start:_mins2time(p.start),end:_mins2time(p.end),title:p.title||"Study",
+   subject:subjNameByApkId[p.subjectId]||"",
+   status:_norm(p.status)==="done"||_norm(p.status)==="completed"?"Completed":_cap(p.status||"Pending"),
+   note:p.note||"",fromTimetable:p.fromTimetable?src(p.fromTimetable):"",sourceId:src(p.id)};
+  let slot=state.planSlots.find(x=>x.sourceId===entry.sourceId)
+   ||state.planSlots.find(x=>x.date===date&&x.start===entry.start&&x.end===entry.end&&_norm(x.title)===_norm(entry.title));
+  if(slot){const keepBank=slot.bank,wasDone=slot.status==="Completed";
+   Object.assign(slot,entry);if(keepBank)slot.bank=keepBank;
+   if(wasDone)slot.status="Completed"} /* duplicate pending copy must not undo done */
+  else{slot={id:uid(),priority:"Medium",...entry};state.planSlots.push(slot);stats.plan++}
+  if(slot.status==="Completed"&&!state.focusLog.some(f=>f.slotId===slot.id)){
+   const[a,b]=[slot.start,slot.end].map(x=>{const[h,m]=x.split(":").map(Number);return h*60+m});
+   if(b>a)state.focusLog.push({id:uid(),slotId:slot.id,date:slot.date,minutes:b-a,
+    label:slot.subject||slot.title,mode:"Plan",ts:Date.parse(date+"T"+slot.start)||Date.now()});}
+ });
+ if(d.meta&&d.meta.plan_generated_days)state.apkPlanGeneratedDays=d.meta.plan_generated_days.days||[];
+ /* --- exams --- */
+ _dict(d.exams).forEach(e=>{
+  if(e.deletedAt){stats.skipped++;return}
+  const entry={name:e.name||"Exam",type:_norm(e.category)==="academic"?"Academic":"General",
+   kind:["exact","tentative","tba"].includes(_norm(e.dateType))?_norm(e.dateType):"exact",
+   date:_dateOnly(e.date),
+   month:(e.tentYear&&e.tentMonth)?e.tentYear+"-"+String(e.tentMonth).padStart(2,"0"):"",
+   targetDate:_dateOnly(e.targetDate),note:e.note||"",pinned:!!e.pinned,
+   institute:state.profile.institute||"",classProgram:state.profile.classProgram||"",
+   regNo:state.profile.regNo||"",rollNo:state.profile.rollNo||"",sourceId:src(e.id),
+   tests:(Array.isArray(e.tests)?e.tests:[]).map(t=>typeof t==="object"
+     ?{id:t.id||uid(),name:t.name||t.title||"Test",date:_dateOnly(t.date)}:{id:uid(),name:String(t),date:""})};
+  const exist=state.exams.find(x=>x.sourceId===entry.sourceId)
+   ||state.exams.find(x=>_norm(x.name)===_norm(entry.name)&&x.date===entry.date&&entry.date);
+  if(entry.pinned)state.exams.forEach(x=>x.pinned=false);
+  if(exist)Object.assign(exist,entry);else{state.exams.push({id:uid(),...entry});stats.exams++}
+ });
+ /* --- accounts + transactions (APK may contain duplicate Cash/Bank) --- */
+ const accIdMap={};
+ _dict(d.accounts).forEach(a=>{
+  const kind=_cap(a.type||"Cash");
+  let acc=state.accounts.find(x=>x.sourceId===src(a.id))
+   ||state.accounts.find(x=>_norm(x.name)===_norm(a.name)&&_norm(x.kind)===_norm(kind)
+      &&(+x.opening||0)===(+a.opening||0));
+  if(!acc){acc={id:uid(),name:a.name||kind,kind,opening:+a.opening||0,color:a.color,sourceId:src(a.id)};
+   state.accounts.push(acc);stats.accounts++}
+  accIdMap[a.id]=acc.id;
+ });
+ _dict(d.transactions).forEach(t=>{
+  const entry={type:_cap(t.type||t.kind||"Expense"),amount:Math.abs(+t.amount||0),
+   accountId:accIdMap[t.accountId]||t.accountId||(state.accounts[0]||{}).id||"",
+   toAccountId:accIdMap[t.toAccountId]||t.toAccountId||"",
+   category:t.category||"",note:t.note||"",date:_dateOnly(t.date||t.createdAt)||todayStr(),
+   sourceId:src(t.id)};
+  if(!entry.amount||!entry.accountId){stats.skipped++;return}
+  const exist=state.records.find(x=>x.sourceId===entry.sourceId);
+  if(exist)Object.assign(exist,entry);else{state.records.push({id:uid(),...entry});stats.records++}
+ });
+ /* --- decks + cards (imported cards replace seed duplicates) --- */
+ const deckIdMap={};
+ _dict(d.decks).forEach(dk=>{
+  let deck=state.decks.find(x=>x.sourceId===src(dk.id))
+   ||state.decks.find(x=>_norm(x.name)===_norm(dk.name));
+  if(!deck){deck={id:uid(),name:dk.name||"Deck",cards:[]};state.decks.push(deck);stats.decks++}
+  deck.sourceId=src(dk.id);
+  if(dk.subjectId)deck.subject=subjNameByApkId[dk.subjectId]||"";
+  deckIdMap[dk.id]=deck.id;
+ });
+ _dict(d.cards).forEach(c=>{
+  const deck=state.decks.find(x=>x.id===deckIdMap[c.deckId]);if(!deck){stats.skipped++;return}
+  const entry={q:c.question||c.q||"",a:c.answer||c.a||"",
+   wrongs:Array.isArray(c.wrong)?c.wrong:(Array.isArray(c.wrongs)?c.wrongs:[]),
+   known:+c.known||0,sourceId:src(c.id)};
+  if(!entry.q||!entry.a){stats.skipped++;return}
+  state.decks.forEach(other=>{if(other!==deck)
+   other.cards=other.cards.filter(x=>_norm(x.q)!==_norm(entry.q))});
+  const exist=deck.cards.find(x=>x.sourceId===entry.sourceId)
+   ||deck.cards.find(x=>_norm(x.q)===_norm(entry.q));
+  if(exist)Object.assign(exist,entry);else{deck.cards.push({id:uid(),...entry});stats.cards++}
+ });
+ state.decks=state.decks.filter(dk=>dk.cards.length||dk.sourceId);
+ /* --- albums + photos --- */
+ const albumIdMap={};
+ _dict(d.albums).forEach(al=>{
+  let album=state.albums.find(x=>x.sourceId===src(al.id))
+   ||state.albums.find(x=>_norm(x.name)===_norm(al.name));
+  if(!album){album={id:uid(),name:al.name||"Album",sourceId:src(al.id)};
+   state.albums.push(album);stats.albums++}
+  albumIdMap[al.id]=album.id;
+ });
+ const blobs=(d.photo_blobs&&typeof d.photo_blobs==="object")?d.photo_blobs:{};
+ _dict(d.photos).forEach(ph=>{
+  const raw=ph.dataUrl||ph.data||ph.base64||blobs[ph.id]||blobs[ph.blobId]||"";
+  if(!raw){stats.skipped++;return}
+  const dataUrl=String(raw).startsWith("data:")?String(raw):"data:image/jpeg;base64,"+raw;
+  if(state.photos.some(x=>x.sourceId===src(ph.id)))return;
+  state.photos.push({id:uid(),albumId:albumIdMap[ph.albumId]||"",dataUrl,
+   ts:Date.parse(ph.createdAt)||Date.now(),sourceId:src(ph.id)});
+ });
+ /* --- attendance --- */
+ Object.values(d.attendance||{}).filter(x=>x&&typeof x==="object").forEach(day=>{
+  const date=_dateOnly(day.day);if(!date)return;
+  (Array.isArray(day.sessions)?day.sessions:[]).forEach(ses=>{
+   const entry={date,in:_timeOnly(ses.start),out:_timeOnly(ses.end),
+    sourceId:src(date+"|"+(ses.start||"")+"|"+(ses.end||""))};
+   if(state.attendance.some(x=>x.sourceId===entry.sourceId
+     ||(x.date===date&&x.in===entry.in&&x.out===entry.out)))return;
+   state.attendance.push({id:uid(),...entry});stats.attendance++;
+  });
+ });
+ /* --- results / focus (empty in this backup, mapped generically) --- */
+ _dict(d.results).forEach(r=>{
+  const entry={name:r.name||r.title||"Test",type:r.type||"Full Mock Test",
+   score:+r.score||+r.marks||0,max:+r.max||+r.total||100,
+   date:_dateOnly(r.date||r.createdAt)||todayStr(),sourceId:src(r.id)};
+  if(state.results.some(x=>x.sourceId===entry.sourceId))return;
+  state.results.push({id:uid(),...entry});stats.results++;
+ });
+ _dict(d.focus).forEach(f=>{
+  const entry={date:_dateOnly(f.date||f.start||f.createdAt)||todayStr(),
+   minutes:+f.minutes||Math.round((+f.seconds||0)/60),label:f.label||f.subject||"Focus",
+   mode:f.mode||"Pomodoro",ts:Date.parse(f.date||f.createdAt)||Date.now(),sourceId:src(f.id)};
+  if(!entry.minutes||state.focusLog.some(x=>x.sourceId===entry.sourceId))return;
+  state.focusLog.push({id:uid(),...entry});
+ });
+ /* --- math sessions + prefs --- */
+ _dict(d.math_sessions).forEach(m=>{
+  const entry={workout:_cap(m.mode||"Mixed"),level:_cap(m.difficulty||"Medium"),
+   total:+m.count||0,right:+m.correct||0,skips:+m.skipped||0,
+   seconds:Math.round((+m.ms||0)/1000),ts:Date.parse(m.date)||Date.now(),sourceId:src(m.id)};
+  if(state.math.rounds.some(x=>x.sourceId===entry.sourceId))return;
+  state.math.rounds.push({id:uid(),...entry});stats.math++;
+ });
+ state.math.rounds.sort((a,b)=>(b.ts||0)-(a.ts||0));
+ if(d.math&&d.math.prefs)state.math.prefs=d.math.prefs;
+ if(d.quiz_attempts&&Object.keys(d.quiz_attempts).length)state.quizAttempts=d.quiz_attempts;
+ /* --- top-level todos / notes --- */
+ (Array.isArray(j.todos)?j.todos:[]).forEach(t=>{
+  if(!t||typeof t!=="object")return;
+  const entry={title:t.title||t.text||"Task",date:_dateOnly(t.date||t.dueDate||t.due),
+   time:t.time||_timeOnly(t.dueDate||t.due),priority:_cap(t.priority||"Medium"),
+   done:!!(t.done||t.completed),ts:Date.parse(t.createdAt)||Date.now(),
+   sourceId:t.id?src(t.id):""};
+  if(state.tasks.some(x=>(entry.sourceId&&x.sourceId===entry.sourceId)
+    ||(_norm(x.title)===_norm(entry.title)&&x.date===entry.date&&x.time===entry.time)))return;
+  state.tasks.push({id:uid(),...entry});stats.tasks++;
+ });
+ (Array.isArray(j.notes)?j.notes:[]).forEach(n=>{
+  if(!n||typeof n!=="object")return;
+  const entry={title:n.title||"",body:n.body||n.text||"",category:n.category||"Notes",
+   albumId:albumIdMap[n.albumId]||"",ts:Date.parse(n.createdAt||n.updatedAt)||Date.now(),
+   sourceId:n.id?src(n.id):""};
+  if(state.notes.some(x=>(entry.sourceId&&x.sourceId===entry.sourceId)
+    ||(_norm(x.title)===_norm(entry.title)&&_norm(x.body)===_norm(entry.body))))return;
+  state.notes.unshift({id:uid(),...entry});stats.notes++;
+ });
+ state=normalize(state);
+ return stats;
+}
 function exportData(){
- const blob=new Blob([JSON.stringify({app:"APEX",version:"2.8.0",exportedAt:new Date().toISOString(),updatedAt,data:state},null,2)],{type:"application/json"});
+ const blob=new Blob([JSON.stringify({app:"APEX",format:"apex-web-backup",version:"2.8.0",exportedAt:new Date().toISOString(),updatedAt,data:state},null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="apex-backup.json";a.click();
  URL.revokeObjectURL(a.href);toast("Backup saved: apex-backup.json");
 }
 function applyBackup(text){
- try{const j=JSON.parse(text);const d=j.data||j;
+ try{const j=JSON.parse(text);
+  if(isApkBackup(j)){
+   confirmBox("Import Android APK backup?",apkBackupSummary(j),()=>{
+    const st=importApkBackup(j);save();render();
+    if(user)pushSync(false); /* imported data goes to his account right away */
+    toast(`APK backup imported: ${st.plan} plan slots, ${st.timetable} timetable, ${st.chapters} new chapters`+(user?" · syncing":" · log in to sync"));
+   },"Import");
+   return;
+  }
+  const d=j.data||j;
   if(!d||typeof d!=="object"||!Array.isArray(d.subjects))throw new Error("bad");
-  confirmBox("Restore this backup?","",()=>{state=normalize(d);save();render();toast("Restored")},"Restore");
+  confirmBox("Restore this backup?","This replaces the data on this device with the web backup.",()=>{
+   state=normalize(d);save();render();if(user)pushSync(false);toast("Restored")},"Restore");
  }catch(e){toast(text.trim().startsWith("{")?"This is not an APEX backup file.":"This file is not valid JSON.")}
 }
 function importData(ev){const f=ev.target.files[0];if(!f)return;f.text().then(applyBackup);ev.target.value=""}
