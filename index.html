@@ -3,398 +3,1390 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>APEX — Study App</title>
-<meta name="description" content="APEX study app: focus timer, timetable, subjects, flashcards and exam countdown.">
-<meta name="theme-color" content="#0b0b0d">
+<title>APEX</title>
+<meta name="description" content="APEX — Plan it. Focus. Crack it. By Apurba Laskar.">
+<meta name="theme-color" content="#0a0705">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="APEX">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="logo.png">
-<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<link rel="icon" href="assets/logo.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#0b0b0d;--card:#17171c;--card2:#1f1f26;--text:#f5f2ea;--muted:#a7a29a;--line:#2b2b33;--red:#e63329;--yellow:#f5c518;--green:#35c759;--radius:18px}
-html[data-theme=light]{--bg:#f6f3ec;--card:#fff;--card2:#fff8e6;--text:#17171c;--muted:#66615a;--line:#e4ddd0}
+@font-face{font-family:Poppins;src:url(assets/fonts/Poppins-Regular.ttf);font-weight:400}
+@font-face{font-family:Poppins;src:url(assets/fonts/Poppins-Medium.ttf);font-weight:500}
+@font-face{font-family:Poppins;src:url(assets/fonts/Poppins-SemiBold.ttf);font-weight:600}
+@font-face{font-family:Poppins;src:url(assets/fonts/Poppins-Bold.ttf);font-weight:700}
+@font-face{font-family:Poppins;src:url(assets/fonts/Poppins-ExtraBold.ttf);font-weight:800}
+:root{--bg:#0a0705;--card:#1b1b1b;--card2:#262626;--text:#f7f4ec;--muted:#a89f92;--line:#33302b;--lime:#d7e94c;--red:#e53935;--yellow:#f5c518;--pink:#e5637c;--green:#4caf50}
+html[data-theme=light]{--bg:#f6f1e7;--card:#fff;--card2:#f1ead9;--text:#1b1712;--muted:#6f675c;--line:#e2d9c8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
-header img{width:44px;height:44px;border-radius:12px}
-header h1{font-size:24px;letter-spacing:.18em;margin:0;line-height:1}
-header small{color:var(--muted)}
-#syncPill{margin-left:auto;font-size:12px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);white-space:nowrap}
-#syncPill.ok{color:var(--green)} #syncPill.err{color:#ff6b61}
-main{max-width:760px;margin:0 auto;padding:16px}
-section.tab{display:none} section.tab.active{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:0 0 14px}
-.hero{background:linear-gradient(135deg,#2a0d0b,#17171c 55%,#2a2103);color:#f5f2ea;border-color:#3a2a1a}
-html[data-theme=light] .hero{background:linear-gradient(135deg,#ffe1dd,#fff 55%,#fff3bf);color:#17171c}
-h2{margin:0 0 12px;font-size:20px} h3{margin:0 0 8px}
-.muted{color:var(--muted)} .big{font-size:44px;font-weight:800;line-height:1}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}}
-input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit}
-textarea{min-height:110px;resize:vertical} label{font-size:13px;color:var(--muted);display:block;margin:10px 0 5px}
-button{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;background:var(--red);color:#fff;cursor:pointer}
+body{margin:0;font-family:Poppins,-apple-system,sans-serif;background:linear-gradient(180deg,#050505 0%,#120b06 45%,#2b1408 100%);background-attachment:fixed;color:var(--text);padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+html[data-theme=light] body{background:linear-gradient(180deg,#fff8ea,#f3e7cf)}
+main{max-width:680px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 20px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:0 0 10px}h3{font-size:15px;margin:14px 0 8px}
+.muted{color:var(--muted);font-size:13px}.small{font-size:12px}.big{font-size:40px;font-weight:800;line-height:1.1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border:0;border-radius:14px;padding:12px 16px;font:inherit;font-weight:600;background:var(--lime);color:#171a05;cursor:pointer}
 button.secondary{background:var(--card2);color:var(--text);border:1px solid var(--line)}
-button.yellow{background:var(--yellow);color:#17171c} button.small{padding:8px 11px;font-size:13px}
-button:active{transform:scale(.98)}
+button.red{background:var(--red);color:#fff}button.small{padding:8px 11px;font-size:13px;border-radius:10px}
+button:active{transform:scale(.98)}button:disabled{opacity:.5}
+input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit}
+textarea{min-height:90px}label{font-size:13px;color:var(--muted);display:block;margin:10px 0 5px}
 .item{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-.item:first-of-type{border-top:0}.del{background:transparent;color:#ff6b61;padding:6px}
-.progress{height:10px;background:var(--line);border-radius:999px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--yellow));transition:width .3s}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(7,1fr)}
-nav button{background:transparent;color:var(--muted);padding:8px 2px;font-size:11px;border-radius:10px}
-nav button.active{color:var(--yellow);background:var(--card2)} nav span{display:block;font-size:19px;margin-bottom:2px}
-.timerWrap{text-align:center;padding:10px 0}.ring{width:min(72vw,280px);height:auto}
-#timeLeft{font-size:56px;font-weight:800;font-variant-numeric:tabular-nums;margin:-168px 0 118px}
-@media(max-width:380px){#timeLeft{font-size:48px;margin-top:-150px;margin-bottom:102px}}
-.flash{min-height:220px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:24px;font-weight:700;padding:24px;cursor:pointer;background:linear-gradient(135deg,var(--card2),var(--card))}
-.badge{font-size:12px;padding:4px 8px;border-radius:999px;background:var(--card2);border:1px solid var(--line)}
-.empty{color:var(--muted);padding:14px 0;text-align:center}
-.check{width:22px;height:22px;accent-color:var(--red);flex:none}
+.item:first-of-type{border-top:0}.del{background:transparent;color:#ff7a6e;padding:6px}
+.badge{font-size:11px;padding:4px 9px;border-radius:999px;background:var(--card2);border:1px solid var(--line);white-space:nowrap}
+.badge.lime{background:var(--lime);color:#171a05;border-color:var(--lime);font-weight:700}
+.badge.red{background:var(--red);color:#fff;border-color:var(--red)}
+.progress{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--yellow));transition:width .3s}
+.pills{display:inline-flex;background:#2a2a2a;border-radius:999px;padding:4px;gap:4px}
+html[data-theme=light] .pills{background:#e8dfca}
+.pills button{background:transparent;color:var(--muted);border-radius:999px;padding:8px 22px;font-size:12px;letter-spacing:.08em}
+.pills button.on{background:#5a5a5a;color:#fff}
+html[data-theme=light] .pills button.on{background:#fff;color:#171a05}
+.taskcard{background:var(--card);border:1px solid var(--line);border-right:4px solid var(--pink);border-radius:14px;padding:14px;margin:0 0 12px;display:flex;gap:12px;align-items:center}
+.circle{width:26px;height:26px;border-radius:50%;border:2px solid var(--muted);background:transparent;flex:none;padding:0;color:#171a05;font-weight:800}
+.circle.done{background:var(--lime);border-color:var(--lime)}
 .doneText{text-decoration:line-through;color:var(--muted)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:#17171c;color:#fff;border:1px solid #444;padding:11px 16px;border-radius:999px;z-index:30;display:none;max-width:92vw;text-align:center}
+.fab{position:fixed;right:20px;bottom:calc(96px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:16px;background:var(--lime);color:#171a05;font-size:30px;font-weight:400;z-index:15;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(18,14,10,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr)}
+html[data-theme=light] nav{background:rgba(255,250,238,.94)}
+nav button{background:transparent;color:var(--muted);padding:7px 2px;font-size:11px;border-radius:10px}
+nav button.active{color:var(--lime)}nav span{display:block;font-size:19px;margin-bottom:1px}
+.empty{text-align:center;color:var(--muted);padding:18px 8px}.empty img{width:150px;max-width:55vw;opacity:.95}
+.hero{background:linear-gradient(135deg,#2a0d0b,#1b1b1b 55%,#2a2103);border-color:#453018}
+html[data-theme=light] .hero{background:linear-gradient(135deg,#ffe1dd,#fff 55%,#fff3bf)}
+.notecard{background:var(--lime);color:#20240a;border-radius:22px;padding:20px;margin:0 0 12px;min-height:150px}
+.notecard .muted{color:#5a6028}
+.avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#fff}
+.chiprow{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.chip{flex:none;background:var(--card2);color:var(--text);border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-size:13px}
+.chip.on{background:var(--lime);color:#171a05;border-color:var(--lime);font-weight:700}
+.moregrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.moregrid button{background:var(--card);color:var(--text);border:1px solid var(--line);padding:18px 6px;font-size:13px}
+.moregrid span{display:block;font-size:24px;margin-bottom:6px}
+.switch{position:relative;width:52px;height:30px;flex:none}.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.switch i{position:absolute;inset:0;background:var(--card2);border:1px solid var(--line);border-radius:999px;transition:.2s}
+.switch i:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:var(--muted);top:2px;left:2px;transition:.2s}
+.switch input:checked+i{background:var(--lime)}.switch input:checked+i:after{left:24px;background:#171a05}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));background:#1b1b1b;color:#fff;border:1px solid #555;padding:11px 16px;border-radius:999px;z-index:50;display:none;max-width:92vw;text-align:center;font-size:14px}
+.flash{min-height:210px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:23px;font-weight:600;padding:24px;cursor:pointer;background:linear-gradient(135deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;margin-bottom:12px}
+.opt{width:100%;text-align:left;margin:0 0 10px;background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.opt.right{background:var(--lime);color:#171a05}.opt.wrong{background:var(--red);color:#fff}
+.bar{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:10px}
+.bar div{flex:1;background:linear-gradient(180deg,var(--yellow),var(--red));border-radius:6px 6px 0 0;min-height:3px}
+.barlbl{display:flex;gap:6px}.barlbl span{flex:1;text-align:center;font-size:10px;color:var(--muted)}
+.gridboard{display:grid;gap:8px;max-width:340px;margin:14px auto}
+.gridboard button{aspect-ratio:1;font-size:22px;background:var(--card2);color:var(--text);border:1px solid var(--line);padding:0}
+.gridboard button.sel{outline:3px solid var(--lime)}.gridboard button.given{background:var(--lime);color:#171a05;font-weight:800}
+.numpad{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.numpad button{width:48px;height:48px;padding:0}
+.timerbig{font-size:64px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0}
+.photo{width:100%;border-radius:14px;margin-top:8px}
+#syncPill{font-size:11px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+#syncPill.ok{color:var(--green)}#syncPill.err{color:#ff7a6e}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 </style>
 </head>
 <body>
-<header>
-  <img src="logo.png" alt="APEX logo">
-  <div><h1>APEX</h1><small>Focus • Plan • Rise</small></div>
-  <div id="syncPill">Local only</div>
-</header>
-
-<main>
-<!-- HOME -->
-<section id="tab-home" class="tab active">
-  <div class="card hero">
-    <div class="muted" id="todayLine"></div>
-    <h2 id="heroExam" style="margin-top:8px">No exam added yet</h2>
-    <div class="big" id="heroDays">—</div>
-    <p class="muted" id="heroSub">Add your exam in the Exams tab to start the countdown.</p>
-  </div>
-  <div class="grid">
-    <div class="card"><div class="muted">Focus today</div><div class="big" id="focusToday">0m</div><p class="muted" id="focusSessions"></p></div>
-    <div class="card"><div class="muted">Syllabus done</div><div class="big" id="overallPct">0%</div><div class="progress"><i id="overallBar" style="width:0%"></i></div></div>
-  </div>
-  <div class="card"><h2>Today's plan</h2><div id="todayPlan"></div></div>
-  <div class="card"><h2>Quick notes</h2><textarea id="notes" placeholder="Write anything — formulas, reminders, today's target…"></textarea><p class="muted">Saved automatically on this device, and synced when you are logged in.</p></div>
-</section>
-
-<!-- FOCUS -->
-<section id="tab-focus" class="tab">
-  <div class="card timerWrap">
-    <h2 id="timerMode">Focus</h2>
-    <svg class="ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" fill="none" stroke="var(--line)" stroke-width="12"/><circle id="ringFg" cx="100" cy="100" r="88" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="553" stroke-dashoffset="0"/><defs><linearGradient id="g"><stop offset="0" stop-color="#e63329"/><stop offset="1" stop-color="#f5c518"/></linearGradient></defs></svg>
-    <div id="timeLeft">25:00</div>
-    <div class="row" style="justify-content:center">
-      <button class="secondary small" onclick="setTimer(25,'Focus')">25 min</button>
-      <button class="secondary small" onclick="setTimer(50,'Focus')">50 min</button>
-      <button class="secondary small" onclick="setTimer(5,'Break')">Break 5</button>
-      <button class="secondary small" onclick="setTimer(10,'Break')">Break 10</button>
-    </div>
-    <label>Custom minutes</label>
-    <div class="row"><input id="customMin" type="number" min="1" max="480" placeholder="e.g. 90" class="grow"><button class="secondary" onclick="customTimer()">Set</button></div>
-    <label>What are you studying?</label>
-    <input id="focusLabel" placeholder="e.g. Quant — Ratio & Proportion">
-    <div class="row" style="justify-content:center;margin-top:16px">
-      <button id="startBtn" onclick="toggleTimer()" style="min-width:140px">Start</button>
-      <button class="secondary" onclick="resetTimer()">Reset</button>
-    </div>
-  </div>
-  <div class="card"><h2>Focus log</h2><div id="focusLog"></div></div>
-</section>
-
-<!-- PLAN -->
-<section id="tab-plan" class="tab">
-  <div class="card"><h2>Add timetable slot</h2>
-    <label>Day</label><select id="slotDay"><option>Daily</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select>
-    <div class="grid"><div><label>Start</label><input id="slotStart" type="time" value="07:00"></div><div><label>End</label><input id="slotEnd" type="time" value="08:00"></div></div>
-    <label>Subject / task</label><input id="slotTitle" placeholder="e.g. Reasoning — Puzzles">
-    <p><button onclick="addSlot()">Add slot</button></p>
-  </div>
-  <div class="card"><h2>Your timetable</h2><div id="slotList"></div></div>
-</section>
-
-<!-- SUBJECTS -->
-<section id="tab-subjects" class="tab">
-  <div class="card"><h2>Add subject</h2><div class="row"><input id="subjectName" class="grow" placeholder="e.g. Quantitative Aptitude"><button onclick="addSubject()">Add</button></div></div>
-  <div id="subjectList"></div>
-</section>
-
-<!-- FLASHCARDS -->
-<section id="tab-cards" class="tab">
-  <div class="card">
-    <div class="row"><h2 class="grow">Flashcards</h2><span class="badge" id="cardCount"></span></div>
-    <div class="flash card" id="flashCard" onclick="flipCard()">Add your first card below</div>
-    <div class="row" style="justify-content:center">
-      <button class="secondary" onclick="moveCard(-1)">‹ Prev</button>
-      <button class="secondary" onclick="shuffleCards()">Shuffle</button>
-      <button class="secondary" onclick="moveCard(1)">Next ›</button>
-    </div>
-    <hr style="border-color:var(--line)">
-    <div class="row"><h3 class="grow">Quiz mode</h3><span class="badge" id="quizScore">Score 0/0</span></div>
-    <p class="muted">See the question, think, tap the card to reveal, then mark yourself.</p>
-    <div class="row"><button class="yellow grow" onclick="quizMark(true)">I knew it ✓</button><button class="secondary grow" onclick="quizMark(false)">Revise again</button></div>
-  </div>
-  <div class="card"><h2>Add flashcard</h2>
-    <label>Question</label><input id="cardQ" placeholder="e.g. SI formula?">
-    <label>Answer</label><input id="cardA" placeholder="e.g. P × R × T / 100">
-    <p><button onclick="addCard()">Add card</button></p><div id="cardList"></div>
-  </div>
-</section>
-
-<!-- EXAMS -->
-<section id="tab-exams" class="tab">
-  <div class="card"><h2>Add exam</h2>
-    <label>Exam name</label><input id="examName" placeholder="e.g. SBI PO Prelims">
-    <label>Date</label><input id="examDate" type="date">
-    <p><button onclick="addExam()">Add exam</button></p>
-  </div>
-  <div class="card"><h2>Countdowns</h2><div id="examList"></div></div>
-</section>
-
-<!-- SETTINGS -->
-<section id="tab-settings" class="tab">
-  <div class="card"><h2>Account & sync</h2>
-    <p class="muted" id="authStatus">Not logged in. The app works fully on this device; log in to sync across phone and computer.</p>
-    <div id="authForm">
-      <label>Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
-      <label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Minimum 6 characters">
-      <div class="row" style="margin-top:14px"><button class="grow" onclick="login()">Log in</button><button class="yellow grow" onclick="signup()">Sign up</button></div>
-    </div>
-    <div id="authActions" style="display:none">
-      <div class="row"><button class="grow" onclick="syncNow(true)">Sync now</button><button class="secondary grow" onclick="logout()">Log out</button></div>
-    </div>
-    <p class="muted" id="syncDetail"></p>
-  </div>
-  <div class="card"><h2>Backup</h2>
-    <div class="row"><button class="secondary grow" onclick="exportData()">Export backup (JSON)</button>
-    <label class="grow" style="margin:0"><span class="badge" style="display:block;text-align:center;padding:12px;cursor:pointer">Import backup</span><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></label></div>
-  </div>
-  <div class="card"><h2>Theme</h2>
-    <div class="row"><button class="secondary grow" onclick="setTheme('dark')">Dark</button><button class="secondary grow" onclick="setTheme('light')">Light</button></div>
-  </div>
-  <div class="card" style="text-align:center"><img src="logo.png" width="72" height="72" style="border-radius:16px" alt="APEX logo">
-    <h2 style="letter-spacing:.18em;margin-top:10px">APEX</h2><p class="muted">by Apurba Laskar</p>
-    <p><button class="secondary small" onclick="resetAll()">Reset all data</button></p>
-  </div>
-</section>
-</main>
-
+<main id="app"></main>
+<button class="fab" id="fab" aria-label="Add">+</button>
 <nav id="tabs">
-  <button data-tab="home" class="active"><span>⌂</span>Home</button>
-  <button data-tab="focus"><span>◷</span>Focus</button>
-  <button data-tab="plan"><span>▦</span>Plan</button>
-  <button data-tab="subjects"><span>✓</span>Subjects</button>
-  <button data-tab="cards"><span>▤</span>Cards</button>
-  <button data-tab="exams"><span>◎</span>Exams</button>
-  <button data-tab="settings"><span>⚙</span>Settings</button>
+  <button data-nav="home"><span>⌂</span>Home</button>
+  <button data-nav="plan"><span>▦</span>Plan</button>
+  <button data-nav="focus"><span>◷</span>Focus</button>
+  <button data-nav="syllabus"><span>✓</span>Syllabus</button>
+  <button data-nav="more"><span>⋯</span>More</button>
 </nav>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
-
 <script>
 "use strict";
-/* ---------- Config (publishable key: public by design, protected by RLS) ---------- */
-const SUPABASE_URL = "https://qygsggrbjpltafarypel.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Y6bO7HdPlX_w1vvkIG3vCA_oPJMqdRH";
-const sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
-
-/* ---------- State ---------- */
-const LS_KEY = "apex_state_v1", LS_TS = "apex_updated_at";
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-function defaultState(){ return {
-  slots: [],
-  subjects: [
-    {id:uid(),name:"Quantitative Aptitude",chapters:[{id:uid(),name:"Ratio & Proportion",done:false},{id:uid(),name:"Percentage",done:false}]},
-    {id:uid(),name:"Reasoning",chapters:[{id:uid(),name:"Puzzles",done:false}]},
-    {id:uid(),name:"English",chapters:[{id:uid(),name:"Reading Comprehension",done:false}]},
-    {id:uid(),name:"General Awareness",chapters:[{id:uid(),name:"Current Affairs",done:false}]}
-  ],
-  flashcards: [{id:uid(),q:"SI formula?",a:"P × R × T / 100"}],
-  exams: [], notes: "", focusLog: [], theme: "dark"
-};}
-let state;
-try { state = JSON.parse(localStorage.getItem(LS_KEY)) || defaultState(); } catch(e){ state = defaultState(); }
-let updatedAt = localStorage.getItem(LS_TS) || new Date(0).toISOString();
-let user = null, syncTimer = null;
-
-function save(sync=true){
-  updatedAt = new Date().toISOString();
-  localStorage.setItem(LS_KEY, JSON.stringify(state));
-  localStorage.setItem(LS_TS, updatedAt);
-  if (sync && user) { clearTimeout(syncTimer); syncTimer = setTimeout(()=>pushSync(false), 1500); }
-}
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function toast(msg){ const t=$("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",3200); }
-
-/* ---------- Tabs ---------- */
-document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
-  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("active", x===b));
-  document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("active", s.id==="tab-"+b.dataset.tab));
-  window.scrollTo(0,0);
-});
-
-/* ---------- Render ---------- */
+/* APEX 2.8.0 — web replica. Developed by Apurba Laskar. Plan it. Focus. Crack it. */
+const SUPABASE_URL="https://qygsggrbjpltafarypel.supabase.co";
+const SUPABASE_KEY="sb_publishable_Y6bO7HdPlX_w1vvkIG3vCA_oPJMqdRH";
+const sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+const LS_KEY="apex_state_v1",LS_TS="apex_updated_at";
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-function daysUntil(dateStr){ const t=new Date(); t.setHours(0,0,0,0); const d=new Date(dateStr+"T00:00:00"); return Math.round((d-t)/864e5); }
-function render(){
-  document.documentElement.dataset.theme = state.theme || "dark";
-  const now = new Date();
-  $("todayLine").textContent = DAYS[now.getDay()] + ", " + now.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
-  const exams=[...state.exams].sort((a,b)=>a.date.localeCompare(b.date));
-  const next=exams.find(e=>daysUntil(e.date)>=0);
-  if(next){ const d=daysUntil(next.date); $("heroExam").textContent=next.name; $("heroDays").textContent=d===0?"Today!":d+(d===1?" day":" days"); $("heroSub").textContent="Exam on "+new Date(next.date+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})+". Keep going."; }
-  else { $("heroExam").textContent="No upcoming exam"; $("heroDays").textContent="—"; $("heroSub").textContent="Add your exam in the Exams tab to start the countdown."; }
-  const todayStr=now.toISOString().slice(0,10);
-  const todays=state.focusLog.filter(f=>f.date===todayStr);
-  const mins=todays.reduce((s,f)=>s+f.minutes,0);
-  $("focusToday").textContent = mins>=60 ? Math.floor(mins/60)+"h "+(mins%60)+"m" : mins+"m";
-  $("focusSessions").textContent = todays.length ? todays.length+" session(s) completed" : "No session yet today";
-  let total=0,done=0; state.subjects.forEach(s=>s.chapters.forEach(c=>{total++; if(c.done)done++;}));
-  const pct=total?Math.round(done/total*100):0;
-  $("overallPct").textContent=pct+"%"; $("overallBar").style.width=pct+"%";
-  const todayName=DAYS[now.getDay()];
-  const plan=state.slots.filter(s=>s.day==="Daily"||s.day===todayName).sort((a,b)=>a.start.localeCompare(b.start));
-  $("todayPlan").innerHTML = plan.length ? plan.map(s=>`<div class="item"><span class="badge">${esc(s.start)}–${esc(s.end)}</span><div class="grow"><b>${esc(s.title)}</b></div></div>`).join("") : `<div class="empty">Nothing planned for today. Add slots in the Plan tab.</div>`;
-  if(document.activeElement!==$("notes")) $("notes").value=state.notes||"";
-  // Plan
-  $("slotList").innerHTML = state.slots.length ? [...state.slots].sort((a,b)=>(a.day+a.start).localeCompare(b.day+b.start)).map(s=>`<div class="item"><span class="badge">${esc(s.day)}</span><span class="badge">${esc(s.start)}–${esc(s.end)}</span><b class="grow">${esc(s.title)}</b><button class="del" onclick="delSlot('${s.id}')">✕</button></div>`).join("") : `<div class="empty">No slots yet.</div>`;
-  // Subjects
-  $("subjectList").innerHTML = state.subjects.length ? state.subjects.map(s=>{
-    const t=s.chapters.length,d=s.chapters.filter(c=>c.done).length,p=t?Math.round(d/t*100):0;
-    return `<div class="card"><div class="row"><h2 class="grow">${esc(s.name)}</h2><span class="badge">${d}/${t} • ${p}%</span><button class="del" onclick="delSubject('${s.id}')">✕</button></div>
-    <div class="progress"><i style="width:${p}%"></i></div>
-    ${s.chapters.map(c=>`<div class="item"><input class="check" type="checkbox" ${c.done?"checked":""} onchange="toggleChapter('${s.id}','${c.id}')"><span class="grow ${c.done?"doneText":""}">${esc(c.name)}</span><button class="del" onclick="delChapter('${s.id}','${c.id}')">✕</button></div>`).join("")||'<div class="empty">No chapters yet.</div>'}
-    <div class="row" style="margin-top:10px"><input id="ch-${s.id}" class="grow" placeholder="Add chapter…"><button class="secondary" onclick="addChapter('${s.id}')">Add</button></div></div>`;
-  }).join("") : `<div class="card empty">No subjects yet.</div>`;
-  // Flashcards
-  if(cardIdx>=state.flashcards.length) cardIdx=Math.max(0,state.flashcards.length-1);
-  $("cardCount").textContent = state.flashcards.length ? (cardIdx+1)+" / "+state.flashcards.length : "0 cards";
-  $("flashCard").textContent = state.flashcards.length ? (flipped?state.flashcards[cardIdx].a:state.flashcards[cardIdx].q) : "Add your first card below";
-  $("cardList").innerHTML = state.flashcards.map(c=>`<div class="item"><div class="grow"><b>${esc(c.q)}</b><br><span class="muted">${esc(c.a)}</span></div><button class="del" onclick="delCard('${c.id}')">✕</button></div>`).join("");
-  // Exams
-  $("examList").innerHTML = exams.length ? exams.map(e=>{const d=daysUntil(e.date);return `<div class="item"><div class="grow"><b>${esc(e.name)}</b><br><span class="muted">${esc(e.date)}</span></div><span class="badge">${d<0?Math.abs(d)+"d ago":d===0?"Today!":d+" days left"}</span><button class="del" onclick="delExam('${e.id}')">✕</button></div>`;}).join("") : `<div class="empty">No exams yet.</div>`;
-  // Focus log
-  $("focusLog").innerHTML = state.focusLog.length ? [...state.focusLog].reverse().slice(0,30).map(f=>`<div class="item"><span class="badge">${esc(f.date)}</span><b class="grow">${esc(f.label||"Focus")}</b><span>${f.minutes} min</span></div>`).join("") : `<div class="empty">Completed focus sessions will appear here.</div>`;
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const todayStr=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const fmtDate=s=>s?new Date(s+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):"";
+const fmtTime=t=>{if(!t)return"";let[h,m]=t.split(":").map(Number);const ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+String(m).padStart(2,"0")+" "+ap};
+const fmtMin=m=>m>=60?Math.floor(m/60)+"h "+(m%60?Math.round(m%60)+"m":""):Math.round(m)+"m";
+const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",3400)}
+function emptyState(msg){return `<div class="empty"><img src="assets/noData.png" alt=""><p>${esc(msg)}</p></div>`}
+const SEED_SUBJECTS=[
+["Quant",["Percentage","Simplification","Approximation","Average","Simple Interest","Compound Interest","Partnership","Problems on Ages","Problems on Trains","Quadratic Equations","Probability","Data Sufficiency","Quantity Comparison","Advance DI","Bar Graph DI","Line Graph DI","Pie Chart DI","Caselet DI","Arithmetic DI","Logical DI","Missing DI","Radar / Web DI","Tabular DI"]],
+["Reasoning",["Puzzles","Advance Puzzle","Box Puzzles","Comparison Puzzles","Designation Based Puzzles","Blood Relation Based Puzzles","Mixed Variable Puzzles","Scheduling Puzzles","Month / Day / Year Puzzles","Circular Seating Arrangement","Linear Seating Arrangement","Square / Rectangular Seating","Parallel Row Seating","Circular (Inside / Outside Facing)","Uncertain Number of Persons","Syllogism","Inequalities","Coding-Decoding","Blood Relations","Direction Sense","Alphanumeric Series","Input-Output (Machine)","Data Sufficiency","Course of Action"]],
+["English",["Reading Comprehension","Cloze Test","Para Jumbles","Para Completion","Odd Sentence Out","Sentence Improvement","Sentence Rearrangement","Phrase Replacement","Word Swap","English Vocabulary","Grammar: Subject-Verb Agreement","Grammar: Tenses"]],
+["Banking Awareness",["History of Indian Banking","Types of Banks (PSB, Private, RRB, SFB, Payments Bank)","Monetary Policy (Repo, Reverse Repo, CRR, SLR)","Payment Systems (NEFT, RTGS, IMPS, UPI)","Banking Regulation Act, 1949","Negotiable Instruments Act","SEBI, NABARD, SIDBI, EXIM","Financial Inclusion","Government Schemes","Important Days & Themes"]],
+["Current Affairs",["Current Affairs (Weekly)","Daily News (last 6 months)","National Affairs","International Affairs","Obituaries"]],
+["Insurance",["Principles of Insurance","History of Insurance in India","Life Insurance Products","General (Non-Life) Insurance","Health Insurance","Reinsurance","Bancassurance","Govt Insurance Schemes (PMJJBY, PMSBY, Ayushman Bharat)"]],
+["Computer Awareness",["Computer Abbreviations","Generations of Computers","Memory (RAM, ROM, Cache)","Number System (Binary, Hex)","Networking (LAN, WAN, Topologies)","DBMS Basics","MS Word","MS Excel"]]];
+const SEED_CARDS=[
+["CRR stands for?","Cash Reserve Ratio",["Capital Reserve Ratio","Credit Reserve Ratio","Cash Recovery Rate"]],
+["KYC stands for?","Know Your Customer",["Know Your Credit","Keep Your Cash"]],
+["In which year was LIC established?","1956",["1949","1969","1972"]],
+["In which year was NABARD established?","1982",["1975","1990","1969"]],
+["In which year was SIDBI established?","1990",["1982","1995","2000"]],
+["In which year were 14 major banks nationalised?","1969",["1949","1980","1955"]],
+["SBI was earlier known as?","Imperial Bank of India",["Bank of Hindustan","Allahabad Bank"]],
+["UPI was developed by?","NPCI",["RBI","SEBI","NABARD"]],
+["When was the Reserve Bank of India established?","1 April 1935",["1949","1934","1947"]],
+["Where is the headquarters of RBI?","Mumbai",["New Delhi","Kolkata","Chennai"]],
+["Where is the headquarters of IRDAI?","Hyderabad",["Mumbai","New Delhi","Chennai"]],
+["Binary of decimal 5 is?","101",["100","110","111"]],
+["Which memory is volatile?","RAM",["ROM","Hard Disk","CD-ROM"]],
+["Which part is called the brain of the computer?","CPU",["RAM","ROM","Hard Disk"]],
+["URL stands for?","Uniform Resource Locator",["Uniform Routing Locator","Unique Resource Link","Universal Resource Link"]],
+["HTTP stands for?","HyperText Transfer Protocol",["High Transfer Text Protocol","HyperText Transmission Process","Host Transfer Text Protocol"]]];
+const CATEGORIES=["Food","Travel","Shopping","Books","Stationery","Health","Rent","Mobile / Internet","Coaching / Fees","Entertainment","Gift","Salary","Stipend","Pocket Money","Scholarship","Refund","Other"];
+const RESULT_TYPES=["Full Mock Test","Overall / Full mock","Sectional Mock","Sectional Mock: Quant","Sectional Mock: Reasoning","Sectional Mock: English","Prelims Full Mocks","Mains Full Mocks","Class test / short exam","IBPS PO Prelims PYQ","IBPS PO Mains PYQ","IBPS Clerk PYQ","SBI PO PYQ","SBI Clerk PYQ","RRB PO / Clerk PYQ","RBI Assistant PYQ","LIC AAO PYQ","LIC ADO PYQ","NIACL AO PYQ"];
+function defaultState(){return{
+ profile:{name:"",institute:"",classProgram:"",targetExam:"",dailyGoalMin:270,onboarded:false},
+ settings:{theme:"dark",autoSync:true,notifPlan:true,notifTasks:true,notifBreak:true,morningSummary:true,morningTime:"06:30",dailyReminder:true,dailyReminderTime:"07:00",pomo:{focus:25,short:5,long:15,longAfter:4,autoBreak:true,vibration:true,keySounds:false}},
+ tasks:[],notes:[],albums:[],photos:[],planSlots:[],timetable:[],
+ subjects:SEED_SUBJECTS.map(([name,chs])=>({id:uid(),name,weak:false,chapters:chs.map(n=>({id:uid(),name:n,status:"Not Started",weak:false,revisedRound:0,lastRevised:""}))})),
+ revisionRound:1,
+ decks:[{id:uid(),name:"Banking GA Notes",cards:SEED_CARDS.map(([q,a,w])=>({id:uid(),q,a,wrongs:w}))}],
+ exams:[],results:[],accounts:[],records:[],focusLog:[],attendance:[],
+ math:{rounds:[],custom:[],tricksPractised:[],gridsSolved:0,expertGridsSolved:0,duels:0},
+ recycle:[]
+}}
+function normalize(raw){
+ const s=Object.assign(defaultState(),raw||{});
+ s.profile=Object.assign(defaultState().profile,s.profile||{});
+ s.settings=Object.assign(defaultState().settings,s.settings||{});
+ s.settings.pomo=Object.assign(defaultState().settings.pomo,(s.settings||{}).pomo||{});
+ s.math=Object.assign(defaultState().math,s.math||{});
+ if(raw&&raw.theme&&!raw.settings)s.settings.theme=raw.theme;
+ if(raw&&Array.isArray(raw.slots)&&raw.slots.length&&!s.timetable.length)
+   s.timetable=raw.slots.map(x=>({id:x.id||uid(),day:x.day==="Daily"?-1:DAYS.indexOf(x.day),start:x.start,end:x.end,title:x.title,subject:""}));
+ if(raw&&Array.isArray(raw.flashcards)&&raw.flashcards.length)
+   s.decks=[{id:uid(),name:"Flashcards",cards:raw.flashcards.map(c=>({id:c.id||uid(),q:c.q,a:c.a,wrongs:[]}))}];
+ if(raw&&typeof raw.notes==="string"&&raw.notes.trim())
+   s.notes=[{id:uid(),title:"Notes",body:raw.notes,category:"Notes",albumId:"",ts:Date.now()}];
+ (s.subjects||[]).forEach(sub=>{(sub.chapters||[]).forEach(c=>{if(!c.status)c.status=c.done?"Done":"Not Started"})});
+ (s.exams||[]).forEach(e=>{e.type=e.type||"General";e.kind=e.kind||"exact";e.tests=e.tests||[]});
+ ["tasks","notes","albums","photos","planSlots","timetable","decks","exams","results","accounts","records","focusLog","attendance","recycle"].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
+ return s;
 }
-$("notes").addEventListener("input", e=>{ state.notes=e.target.value; save(); });
+let state;try{state=normalize(JSON.parse(localStorage.getItem(LS_KEY)))}catch(e){state=defaultState()}
+let updatedAt=localStorage.getItem(LS_TS)||new Date(0).toISOString();
+let user=null,syncTimer=null,syncMsg="Local only",syncCls="",syncDetail="";
+function save(sync=true){updatedAt=new Date().toISOString();try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){toast("Storage full — remove some photos")}localStorage.setItem(LS_TS,updatedAt);
+ if(sync&&user&&state.settings.autoSync){clearTimeout(syncTimer);syncTimer=setTimeout(()=>pushSync(false),1500)}}
+function applyTheme(){const t=state.settings.theme;document.documentElement.dataset.theme=t==="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t}
+let screen="home",param=null,homePill="TASKS",planDate=todayStr();
+const NAVMAP={home:"home",plan:"plan",timetable:"plan",focus:"focus",syllabus:"syllabus",revision:"syllabus"};
+function go(s,p){screen=s;param=p??null;render();window.scrollTo(0,0)}
+function render(){applyTheme();
+ document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("active",(NAVMAP[screen]||"more")===b.dataset.nav));
+ const fn=SCREENS[screen]||SCREENS.home;$("app").innerHTML=fn();
+ const fab=FABS[screen];$("fab").style.display=fab?"block":"none";if(fab)$("fab").onclick=fab;
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>go(b.dataset.nav));
+function head(title,sub){return `<div class="row"><div class="grow"><h1>${esc(title)}</h1>${sub?`<div class="muted">${esc(sub)}</div>`:""}</div><span id="syncPill" class="${syncCls}">${esc(syncMsg)}</span></div><div style="height:12px"></div>`}
+function backHead(title){return `<div class="row"><button class="secondary small" onclick="go('more')">‹ Back</button><h1 class="grow" style="font-size:22px">${esc(title)}</h1><span id="syncPill" class="${syncCls}">${esc(syncMsg)}</span></div><div style="height:12px"></div>`}
+let formCb=null;
+function openForm(title,fields,cb,submitLabel="Save"){
+ formCb=cb;
+ $("sheet").innerHTML=`<div class="row"><h2 class="grow">${esc(title)}</h2><button class="del" onclick="closeModal()">✕</button></div>`+
+ fields.map(f=>{
+  if(f.type==="select")return `<label>${esc(f.label)}</label><select id="f-${f.k}">${f.options.map(o=>{const v=typeof o==="object"?o.v:o,l=typeof o==="object"?o.l:o;return `<option value="${esc(v)}" ${String(f.value??"")===String(v)?"selected":""}>${esc(l)}</option>`}).join("")}</select>`;
+  if(f.type==="textarea")return `<label>${esc(f.label)}</label><textarea id="f-${f.k}" placeholder="${esc(f.placeholder||"")}">${esc(f.value||"")}</textarea>`;
+  if(f.type==="checkbox")return `<div class="item"><span class="grow">${esc(f.label)}</span><span class="switch"><input type="checkbox" id="f-${f.k}" ${f.value?"checked":""}><i></i></span></div>`;
+  return `<label>${esc(f.label)}</label><input id="f-${f.k}" type="${f.type||"text"}" value="${esc(f.value??"")}" placeholder="${esc(f.placeholder||"")}" ${f.step?`step="${f.step}"`:""} ${f.min!==undefined?`min="${f.min}"`:""} ${f.max!==undefined?`max="${f.max}"`:""}>`;
+ }).join("")+`<div style="height:16px"></div><button style="width:100%" onclick="submitForm()">${esc(submitLabel)}</button>`;
+ $("modal").classList.add("open");
+}
+function closeModal(){$("modal").classList.remove("open")}
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+function submitForm(){const vals={};document.querySelectorAll("[id^='f-']").forEach(el=>{vals[el.id.slice(2)]=el.type==="checkbox"?el.checked:el.value});
+ if(formCb&&formCb(vals)!==false)closeModal()}
+function confirmBox(title,body,cb,label="Delete"){
+ openForm(title,[{k:"_b",label:body,type:"checkbox",value:true}],()=>{cb()},label);
+ const el=$("f-_b");if(el)el.closest(".item").style.display="none";
+}
+function toRecycle(kind,label,data){state.recycle.unshift({id:uid(),kind,label,data,ts:Date.now()})}
+function studyOn(date){return state.focusLog.filter(f=>f.date===date).reduce((s,f)=>s+f.minutes,0)}
+function streak(){let n=0;const d=new Date();if(studyOn(todayStr(d))<state.profile.dailyGoalMin)d.setDate(d.getDate()-1);
+ while(studyOn(todayStr(d))>=state.profile.dailyGoalMin){n++;d.setDate(d.getDate()-1)}return n}
+function bestStreak(){const days=[...new Set(state.focusLog.map(f=>f.date))].sort();let best=0,cur=0,prev=null;
+ days.forEach(ds=>{if(studyOn(ds)>=state.profile.dailyGoalMin){cur=(prev&&((new Date(ds)-new Date(prev))/864e5===1))?cur+1:1;best=Math.max(best,cur)}else cur=0;prev=ds});return best}
+function syllabusPct(){let t=0,d=0;state.subjects.forEach(s=>s.chapters.forEach(c=>{t++;if(c.status==="Done")d++}));return t?Math.round(d/t*100):0}
+function examDate(e){if(e.kind==="exact")return e.date;if(e.kind==="tentative"&&e.month)return e.month+"-01";return e.targetDate||""}
+function daysUntil(ds){if(!ds)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(ds+"T00:00:00")-t)/864e5)}
+function nextExam(){return state.exams.map(e=>({e,d:daysUntil(examDate(e))})).filter(x=>x.d!==null&&x.d>=0).sort((a,b)=>a.d-b.d)[0]}
+function greeting(){const h=new Date().getHours();return h<5?"Hey night owl":h<12?"Good morning":h<17?"Good afternoon":h<21?"Good evening":"Good night"}
 
-/* ---------- CRUD ---------- */
-function addSlot(){ const title=$("slotTitle").value.trim(); if(!title) return toast("Write the subject/task first");
-  state.slots.push({id:uid(),day:$("slotDay").value,start:$("slotStart").value,end:$("slotEnd").value,title}); $("slotTitle").value=""; save(); render(); toast("Slot added"); }
-function delSlot(id){ state.slots=state.slots.filter(s=>s.id!==id); save(); render(); }
-function addSubject(){ const n=$("subjectName").value.trim(); if(!n) return toast("Write a subject name");
-  state.subjects.push({id:uid(),name:n,chapters:[]}); $("subjectName").value=""; save(); render(); }
-function delSubject(id){ if(!confirm("Delete this subject and its chapters?"))return; state.subjects=state.subjects.filter(s=>s.id!==id); save(); render(); }
-function addChapter(sid){ const inp=$("ch-"+sid), n=inp.value.trim(); if(!n) return;
-  state.subjects.find(s=>s.id===sid).chapters.push({id:uid(),name:n,done:false}); save(); render(); }
-function toggleChapter(sid,cid){ const c=state.subjects.find(s=>s.id===sid).chapters.find(c=>c.id===cid); c.done=!c.done; save(); render(); }
-function delChapter(sid,cid){ const s=state.subjects.find(s=>s.id===sid); s.chapters=s.chapters.filter(c=>c.id!==cid); save(); render(); }
-let cardIdx=0, flipped=false, quizRight=0, quizTotal=0;
-function addCard(){ const q=$("cardQ").value.trim(),a=$("cardA").value.trim(); if(!q||!a) return toast("Write both question and answer");
-  state.flashcards.push({id:uid(),q,a}); $("cardQ").value=$("cardA").value=""; save(); render(); toast("Card added"); }
-function delCard(id){ state.flashcards=state.flashcards.filter(c=>c.id!==id); save(); render(); }
-function flipCard(){ if(!state.flashcards.length)return; flipped=!flipped; render(); }
-function moveCard(d){ if(!state.flashcards.length)return; cardIdx=(cardIdx+d+state.flashcards.length)%state.flashcards.length; flipped=false; render(); }
-function shuffleCards(){ state.flashcards.sort(()=>Math.random()-.5); cardIdx=0; flipped=false; save(); render(); }
-function quizMark(ok){ if(!state.flashcards.length)return toast("Add a card first"); quizTotal++; if(ok)quizRight++;
-  $("quizScore").textContent="Score "+quizRight+"/"+quizTotal; moveCard(1); }
-function addExam(){ const n=$("examName").value.trim(),d=$("examDate").value; if(!n||!d) return toast("Write exam name and date");
-  state.exams.push({id:uid(),name:n,date:d}); $("examName").value=""; save(); render(); toast("Exam added"); }
-function delExam(id){ state.exams=state.exams.filter(e=>e.id!==id); save(); render(); }
-function setTheme(t){ state.theme=t; save(); render(); }
+/* ---------- Onboarding / Profile ---------- */
+function onboarding(){
+ openForm("What should APEX call you?",[
+  {k:"name",label:"Your Name",value:state.profile.name},
+  {k:"institute",label:"Institute / Coaching",value:state.profile.institute,placeholder:"INSTITUTE NAME"},
+  {k:"classProgram",label:"Class / Program",value:state.profile.classProgram},
+  {k:"targetExam",label:"Target exam",value:state.profile.targetExam,placeholder:"Exam name, e.g. IBPS PO Prelims"},
+  {k:"goal",label:"Daily goal (minutes)",type:"number",value:state.profile.dailyGoalMin,min:10,max:1440},
+  {k:"kind",label:"General Exams: competitive exams like IBPS, SBI, RBI, LIC. Academic Exams: school / university courses.",type:"select",options:["General","Academic"],value:"General"}
+ ],v=>{state.profile.name=v.name.trim();state.profile.institute=v.institute.trim();state.profile.classProgram=v.classProgram.trim();
+  state.profile.targetExam=v.targetExam.trim();state.profile.dailyGoalMin=Math.max(10,parseInt(v.goal)||270);state.profile.onboarded=true;
+  if(v.targetExam.trim()&&!state.exams.length)state.exams.push({id:uid(),name:v.targetExam.trim(),type:v.kind,kind:"tba",date:"",month:"",targetDate:"",institute:v.institute,classProgram:v.classProgram,regNo:"",rollNo:"",pinned:true,tests:[]});
+  save();render()},"Continue");
+ const b=document.createElement("button");b.className="secondary";b.style.cssText="width:100%;margin-top:10px";b.textContent="Skip for now";
+ b.onclick=()=>{state.profile.onboarded=true;save();closeModal();render()};$("sheet").appendChild(b);
+}
+function editProfile(){
+ openForm("Edit Profile",[
+  {k:"name",label:"Your Name",value:state.profile.name},
+  {k:"institute",label:"Institute / Coaching",value:state.profile.institute},
+  {k:"classProgram",label:"Class / Program",value:state.profile.classProgram},
+  {k:"targetExam",label:"Target exam",value:state.profile.targetExam},
+  {k:"goal",label:"Daily goal (minutes)",type:"number",value:state.profile.dailyGoalMin,min:10,max:1440}
+ ],v=>{Object.assign(state.profile,{name:v.name.trim(),institute:v.institute.trim(),classProgram:v.classProgram.trim(),targetExam:v.targetExam.trim(),dailyGoalMin:Math.max(10,parseInt(v.goal)||270)});save();render();toast("Profile saved")});
+}
 
-/* ---------- Focus timer ---------- */
-let timerTotal=25*60, timerLeft=timerTotal, timerInt=null, timerMode="Focus", timerEndAt=null;
-function drawTimer(){ const m=Math.floor(timerLeft/60),s=timerLeft%60;
-  $("timeLeft").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
-  $("ringFg").style.strokeDashoffset = 553*(1-(timerTotal?timerLeft/timerTotal:0));
-  $("timerMode").textContent=timerMode; }
-function setTimer(min,mode){ stopTimer(); timerMode=mode; timerTotal=timerLeft=min*60; drawTimer(); }
-function customTimer(){ const v=parseInt($("customMin").value,10); if(!v||v<1) return toast("Enter minutes"); setTimer(v,"Focus"); }
-function stopTimer(){ clearInterval(timerInt); timerInt=null; $("startBtn").textContent="Start"; }
+/* ---------- Tasks & Notes (shared) ---------- */
+function taskForm(t){
+ openForm(t?"Update":"New Task",[
+  {k:"title",label:"Title",value:t?t.title:""},
+  {k:"date",label:"DATE — Time & Date (required)",type:"date",value:t?t.date:todayStr()},
+  {k:"time",label:"TIME",type:"time",value:t?t.time:""},
+  {k:"priority",label:"Priority",type:"select",options:["High","Medium","Low"],value:t?t.priority:"Medium"}
+ ],v=>{if(!v.title.trim()){toast("Enter a title");return false}
+  if(v.title.length>120){toast("Title is too long (max 120)");return false}
+  if(t)Object.assign(t,{title:v.title.trim(),date:v.date,time:v.time,priority:v.priority});
+  else state.tasks.push({id:uid(),title:v.title.trim(),date:v.date,time:v.time,priority:v.priority,done:false,ts:Date.now()});
+  save();render();if(v.date===todayStr()&&v.time&&v.time<new Date().toTimeString().slice(0,5))toast("Saved. The time is in the past, so no reminder will ring.")},
+ t?"Update Task":"Create");
+ if(t){const b=document.createElement("button");b.className="red";b.style.cssText="width:100%;margin-top:10px";b.textContent="Delete";
+  b.onclick=()=>{state.tasks=state.tasks.filter(x=>x.id!==t.id);save();closeModal();render();toast("Task deleted")};$("sheet").appendChild(b)}
+}
+function toggleTask(id){const t=state.tasks.find(x=>x.id===id);t.done=!t.done;save();render()}
+function noteForm(n){
+ openForm(n?"Edit Note":"New Note",[
+  {k:"title",label:"Title",value:n?n.title:""},
+  {k:"category",label:"Category",value:n?n.category:"Notes",placeholder:"Notes / Formulas / Mistake Notebook"},
+  {k:"body",label:"Note",type:"textarea",value:n?n.body:"",placeholder:"Capture formulas, tricks and mistakes here."}
+ ],v=>{if(!v.title.trim()&&!v.body.trim()){toast("Enter a title");return false}
+  if(n)Object.assign(n,{title:v.title.trim(),category:v.category.trim()||"Notes",body:v.body});
+  else state.notes.unshift({id:uid(),title:v.title.trim(),category:v.category.trim()||"Notes",body:v.body,albumId:"",ts:Date.now()});
+  save();render()},"Save note");
+ if(n){const b=document.createElement("button");b.className="red";b.style.cssText="width:100%;margin-top:10px";b.textContent="Delete note";
+  b.onclick=()=>confirmBox("Delete this note?","",()=>{state.notes=state.notes.filter(x=>x.id!==n.id);save();render()});$("sheet").appendChild(b)}
+}
+function taskCard(t){
+ const overdue=!t.done&&t.date&&t.date<todayStr();
+ return `<div class="taskcard"><button class="circle ${t.done?"done":""}" onclick="toggleTask('${t.id}')">${t.done?"✓":""}</button>
+ <div class="grow" onclick="taskForm(state.tasks.find(x=>x.id==='${t.id}'))"><b class="${t.done?"doneText":""}">${esc(t.title)}</b>
+ <div class="muted">${t.date?fmtDate(t.date):""} ${t.time?fmtTime(t.time):""} ${overdue?'· <span style="color:#ff7a6e">Overdue</span>':""}</div></div>
+ <span class="badge ${t.priority==="High"?"red":""}">${esc(t.priority||"Medium")}</span></div>`;
+}
+
+/* ---------- HOME ---------- */
+function scrHome(){
+ const p=state.profile,ne=nextExam(),pinned=state.exams.find(e=>e.pinned)||(ne&&ne.e);
+ const pd=pinned?daysUntil(examDate(pinned)):null;
+ const nowT=new Date().toTimeString().slice(0,5);
+ const up=state.planSlots.filter(s=>s.date===todayStr()&&s.status!=="Completed"&&s.end>=nowT).sort((a,b)=>a.start.localeCompare(b.start))[0];
+ const studied=studyOn(todayStr()),goal=p.dailyGoalMin;
+ const tasks=state.tasks.filter(t=>!t.date||t.date<=todayStr()).sort((a,b)=>(a.done-b.done)||((a.date+a.time)<(b.date+b.time)?-1:1));
+ let body="";
+ if(homePill==="TASKS")body=tasks.length?tasks.map(taskCard).join(""):emptyState("No tasks yet")+
+   `<p class="muted" style="text-align:center">Tap Create to add one with a date, time and priority.</p>`;
+ else body=state.notes.length?state.notes.slice(0,10).map(n=>`<div class="notecard" onclick="noteForm(state.notes.find(x=>x.id==='${n.id}'))">
+   <div class="muted small">${esc(n.category||"Notes")}</div><h3 style="margin:6px 0">${esc(n.title)}</h3><div>${esc(n.body)}</div>
+   <div class="muted small" style="margin-top:14px">${new Date(n.ts).toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</div></div>`).join("")
+   :emptyState("No notes yet");
+ return `<h1>Plan your Day !</h1>
+ <div class="row" style="margin:12px 0"><img class="avatar" src="assets/profile.png" alt="" onclick="editProfile()">
+ <div class="grow" onclick="editProfile()"><div class="muted">Hi, ${esc(greeting())}</div><b style="font-size:20px">${esc(p.name||"Your Name")}</b>
+ <div class="muted small">Tap to edit profile</div></div><span id="syncPill" class="${syncCls}">${esc(syncMsg)}</span></div>
+ ${pinned?`<div class="card hero" onclick="go('exams')"><div class="muted small" style="letter-spacing:.12em">${pinned.pinned?"PINNED COUNTDOWN":(pinned.type==="Academic"?"ACADEMIC COUNTDOWN":"GENERAL COUNTDOWN")}</div>
+ <h2 style="margin-top:6px">${esc(pinned.name)}</h2><div class="big">${pd===null?"TBA":pd===0?"Today!":pd+" DAYS"}</div>
+ <div class="muted">${pd===null?"To Be Announced. Set a target prep date (optional) to keep a countdown going.":pinned.kind==="tentative"?"Tentative — countdown runs to the 1st of the chosen month.":"TARGET · "+fmtDate(examDate(pinned))}</div></div>`
+ :`<div class="card hero" onclick="go('exams')"><h2>No upcoming exams</h2><div class="muted">Add your exam date to start the countdown</div></div>`}
+ <div class="grid">
+  <div class="card"><div class="muted">Today's Progress</div><div class="big">${fmtMin(studied)}</div>
+  <div class="muted">Goal today ${fmtMin(goal)} · ${streak()?streak()+" day streak":"No active streak"}</div>
+  <div class="progress"><i style="width:${Math.min(100,goal?studied/goal*100:0)}%"></i></div>
+  <div class="muted small">${studied>=goal?"Goal complete. Keep the streak going.":"Meet your daily goal to build a streak"}</div></div>
+  <div class="card"><div class="muted">Syllabus Completion</div><div class="big">${syllabusPct()}%</div>
+  <div class="progress"><i style="width:${syllabusPct()}%"></i></div>
+  <div class="muted small">${state.subjects.reduce((s,x)=>s+x.chapters.filter(c=>c.status==="Done").length,0)} chapters done</div></div>
+ </div>
+ ${up?`<div class="card"><div class="muted small" style="letter-spacing:.12em">UP NEXT</div>
+ <div class="row"><b class="grow">${esc(up.title)}</b><span class="badge lime">${fmtTime(up.start)} – ${fmtTime(up.end)}</span></div>
+ <div class="muted">What's next, and when · Tap to start your next</div>
+ <p><button onclick="startFocusFor('${esc(up.subject||up.title)}')">Start</button></p></div>`
+ :`<div class="card"><div class="muted small" style="letter-spacing:.12em">UP NEXT</div><p class="muted">Nothing planned in the next 7 days</p>
+ <button class="secondary small" onclick="go('plan')">Add to Plan</button></div>`}
+ <div class="card"><h2>Quick Actions</h2><div class="chiprow">
+ ${[["focus","Focus"],["plan","My Plan"],["timetable","Timetable"],["todo","To-Do"],["notes","Notes"],["flashcards","Flashcards"],["math","Math"],["exams","Exams"],["results","Results"],["accounts","Accounts"],["attendance","Attendance"],["analytics","Analytics"]]
+ .map(([s,l])=>`<button class="chip" onclick="go('${s}')">${l}</button>`).join("")}</div></div>
+ <div style="text-align:center;margin:16px 0"><span class="pills">
+ <button class="${homePill==="TASKS"?"on":""}" onclick="homePill='TASKS';render()">TASKS</button>
+ <button class="${homePill==="NOTES"?"on":""}" onclick="homePill='NOTES';render()">NOTES</button></span></div>
+ ${body}`;
+}
+
+/* ---------- PLAN & TIMETABLE ---------- */
+function slotForm(slot,isTimetable){
+ const subjOpts=[{v:"",l:"No subject"},...state.subjects.map(s=>s.name)];
+ const fields=[{k:"title",label:"Title",value:slot?slot.title:"",placeholder:"Enter a title or choose a subject"},
+  {k:"subject",label:"Subject (optional)",type:"select",options:subjOpts,value:slot?slot.subject:""}];
+ if(isTimetable)fields.push({k:"day",label:"Day",type:"select",options:[{v:-1,l:"Daily"},...DAYS.map((d,i)=>({v:i,l:d}))],value:slot?slot.day:-1});
+ else fields.push({k:"date",label:"Date",type:"date",value:slot?slot.date:planDate});
+ fields.push({k:"start",label:"Start",type:"time",value:slot?slot.start:"07:00"},
+  {k:"end",label:"End",type:"time",value:slot?slot.end:"08:00"},
+  {k:"priority",label:"Priority",type:"select",options:["High","Medium","Low"],value:slot?(slot.priority||"Medium"):"Medium"});
+ openForm(slot?(isTimetable?"Edit Time Slot":"Edit Plan Slot"):(isTimetable?"Add Time Slot":"Add plan slot"),fields,v=>{
+  if(!v.title.trim()&&!v.subject){toast("Enter a title or choose a subject");return false}
+  if(v.start===v.end){toast("Start and end time cannot be the same");return false}
+  const data={title:v.title.trim()||v.subject,subject:v.subject,start:v.start,end:v.end,priority:v.priority};
+  if(isTimetable){data.day=parseInt(v.day);if(slot)Object.assign(slot,data);else state.timetable.push({id:uid(),...data})}
+  else{data.date=v.date;if(slot)Object.assign(slot,data);else state.planSlots.push({id:uid(),status:"Pending",...data})}
+  save();render()});
+ if(slot){const b=document.createElement("button");b.className="red";b.style.cssText="width:100%;margin-top:10px";b.textContent="Delete";
+  b.onclick=()=>{if(isTimetable)state.timetable=state.timetable.filter(x=>x.id!==slot.id);else state.planSlots=state.planSlots.filter(x=>x.id!==slot.id);save();closeModal();render()};$("sheet").appendChild(b)}
+}
+function scrPlan(){
+ const slots=state.planSlots.filter(s=>s.date===planDate).sort((a,b)=>a.start.localeCompare(b.start));
+ const plannedMin=slots.reduce((sum,s)=>{const[a,b]=[s.start,s.end].map(t=>{const[h,m]=t.split(":").map(Number);return h*60+m});return sum+Math.max(0,b-a)},0);
+ const doneMin=slots.filter(s=>s.status==="Completed").reduce((sum,s)=>{const[a,b]=[s.start,s.end].map(t=>{const[h,m]=t.split(":").map(Number);return h*60+m});return sum+Math.max(0,b-a)},0);
+ const weak=state.subjects.find(s=>s.weak)||state.subjects.map(s=>({s,p:s.chapters.length?s.chapters.filter(c=>c.status==="Done").length/s.chapters.length:1})).sort((a,b)=>a.p-b.p)[0]?.s;
+ const d=new Date(planDate+"T00:00:00");
+ return head(planDate===todayStr()?"My Plan for Today":"My Plan",DAYS[d.getDay()]+", "+fmtDate(planDate))+
+ `<div class="row"><button class="secondary small" onclick="shiftPlan(-1)">‹ Previous day</button>
+ <button class="secondary small grow" onclick="planDate=todayStr();render()">Today</button>
+ <button class="secondary small" onclick="shiftPlan(1)">Next day ›</button></div><div style="height:12px"></div>
+ <div class="card"><div class="row"><div class="grow"><div class="muted">Goal (today's plan)</div>
+ <b>${fmtMin(doneMin)} / ${fmtMin(plannedMin)} planned</b><div class="muted small">Daily goal ${fmtMin(state.profile.dailyGoalMin)} · Studied ${fmtMin(studyOn(planDate))}</div></div>
+ <span class="badge lime">${slots.filter(s=>s.status==="Completed").length}/${slots.length} done</span></div>
+ <div class="progress"><i style="width:${plannedMin?doneMin/plannedMin*100:0}%"></i></div>
+ ${weak?`<div class="muted">Smart suggestion · Weak Subject Focus: <b style="color:var(--text)">${esc(weak.name)}</b> — gets priority in smart suggestions</div>`:""}
+ <div class="row" style="margin-top:12px">
+ <button class="secondary small" onclick="fillFromTimetable()">Fill from timetable</button>
+ <button class="secondary small" onclick="copyPlanNext()">Copy plan to next day</button>
+ <button class="secondary small" onclick="addStudyTime()">Add Study Time</button>
+ <button class="secondary small" onclick="go('timetable')">Timetable</button></div></div>
+ ${slots.length?slots.map(s=>`<div class="taskcard"><button class="circle ${s.status==="Completed"?"done":""}" onclick="toggleSlot('${s.id}')">${s.status==="Completed"?"✓":""}</button>
+ <div class="grow" onclick="slotForm(state.planSlots.find(x=>x.id==='${s.id}'),false)"><b class="${s.status==="Completed"?"doneText":""}">${esc(s.title)}</b>
+ <div class="muted">${fmtTime(s.start)} – ${fmtTime(s.end)}${s.subject?" · "+esc(s.subject):""} · ${esc(s.status)}</div></div>
+ <button class="secondary small" onclick="startFocusFor('${esc(s.subject||s.title)}')">Focus</button></div>`).join("")
+ :emptyState(planDate===todayStr()?"No plan for today yet":"No plan for this day")}
+ ${slots.length?`<button class="secondary" style="width:100%" onclick="clearDay()">Clear day</button>`:""}`;
+}
+function shiftPlan(n){const d=new Date(planDate+"T00:00:00");d.setDate(d.getDate()+n);planDate=todayStr(d);render()}
+function toggleSlot(id){const s=state.planSlots.find(x=>x.id===id);s.status=s.status==="Completed"?"Pending":"Completed";
+ if(s.status==="Completed"){const[a,b]=[s.start,s.end].map(t=>{const[h,m]=t.split(":").map(Number);return h*60+m});
+  state.focusLog.push({id:uid(),date:s.date,minutes:Math.max(1,b-a),label:s.subject||s.title,mode:"Plan",ts:Date.now()})}
+ save();render()}
+function fillFromTimetable(){
+ const dow=new Date(planDate+"T00:00:00").getDay();
+ const src=state.timetable.filter(t=>t.day===-1||t.day===dow);
+ if(!src.length){toast("No time slots");return}
+ let added=0;src.forEach(t=>{if(!state.planSlots.some(s=>s.date===planDate&&s.start===t.start&&s.title===t.title)){
+  state.planSlots.push({id:uid(),date:planDate,start:t.start,end:t.end,title:t.title,subject:t.subject,priority:"Medium",status:"Pending"});added++}});
+ save();render();toast(added?"Add slots from timetable — done":"Plan already has every timetable slot");
+}
+function copyPlanNext(){const src=state.planSlots.filter(s=>s.date===planDate);if(!src.length){toast("No plan for this day");return}
+ const d=new Date(planDate+"T00:00:00");d.setDate(d.getDate()+1);const nd=todayStr(d);
+ src.forEach(s=>{if(!state.planSlots.some(x=>x.date===nd&&x.start===s.start&&x.title===s.title))
+  state.planSlots.push({...s,id:uid(),date:nd,status:"Pending"})});
+ save();toast("Copy plan to next day — done");planDate=nd;render()}
+function clearDay(){confirmBox("Clear this day's plan?","Plans already made for past days stay as they are.",()=>{
+ state.planSlots=state.planSlots.filter(s=>s.date!==planDate);save();render()},"Clear day")}
+function addStudyTime(){
+ openForm("Add study time manually",[
+  {k:"minutes",label:"Minutes",type:"number",value:30,min:1,max:720},
+  {k:"subject",label:"Subject (optional)",type:"select",options:[{v:"",l:"No subject"},...state.subjects.map(s=>s.name)]},
+  {k:"date",label:"Date",type:"date",value:planDate}
+ ],v=>{const m=parseInt(v.minutes);if(!m||m<1||m>720){toast("Enter minutes between 1 and 720");return false}
+  state.focusLog.push({id:uid(),date:v.date||todayStr(),minutes:m,label:v.subject||"Study",mode:"Manual",ts:Date.now()});save();render();toast("Added "+fmtMin(m))});
+}
+function scrTimetable(){
+ const order=[-1,1,2,3,4,5,6,0];
+ return backHead("Timetable")+`<p class="muted">Add Time Slot for every day, then Fill from timetable in My Plan.</p>`+
+ (state.timetable.length?order.map(day=>{
+  const slots=state.timetable.filter(t=>t.day===day).sort((a,b)=>a.start.localeCompare(b.start));
+  if(!slots.length)return"";
+  return `<div class="card"><h2>${day===-1?"Daily":DAYS[day]}</h2>${slots.map(t=>`<div class="item">
+   <span class="badge">${fmtTime(t.start)} – ${fmtTime(t.end)}</span><b class="grow">${esc(t.title)}</b>
+   <button class="secondary small" onclick="slotForm(state.timetable.find(x=>x.id==='${t.id}'),true)">Edit</button></div>`).join("")}</div>`;
+ }).join(""):emptyState("No time slots"))+
+ `<button style="width:100%" onclick="slotForm(null,true)">Add Time Slot</button>`;
+}
+
+/* ---------- FOCUS ---------- */
+let timer={mode:"Focus",total:25*60,left:25*60,int:null,endAt:0,cycle:0,label:"",stopwatch:false,elapsed:0};
+function startFocusFor(label){timer.label=label;go("focus")}
+function setPhase(mode,mins){timer.mode=mode;timer.total=timer.left=mins*60;timer.stopwatch=false;stopInt();render()}
+function stopInt(){clearInterval(timer.int);timer.int=null}
+function beep(){try{const ctx=new(window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();
+ o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.setValueAtTime(.2,ctx.currentTime);
+ g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+1.2);o.start();o.stop(ctx.currentTime+1.2)}catch(e){}
+ if(state.settings.pomo.vibration&&navigator.vibrate)navigator.vibrate([200,100,200])}
+function notify(title,body){if("Notification"in window&&Notification.permission==="granted"){try{new Notification(title,{body,icon:"assets/logo.png"})}catch(e){}}}
+function finishPhase(){
+ beep();const p=state.settings.pomo;
+ if(timer.mode==="Focus"){
+  const mins=Math.round(timer.total/60);
+  if(mins>=1){state.focusLog.push({id:uid(),date:todayStr(),minutes:mins,label:timer.label||"Focus",mode:"Pomodoro",ts:Date.now()});save()}
+  else toast("Session under 1 minute was not saved");
+  timer.cycle++;const isLong=timer.cycle%p.longAfter===0;
+  notify("APEX","Session over, break time, and what is next");
+  toast("Session over: break time");
+  setPhase(isLong?"Long break":"Short break",isLong?p.long:p.short);
+  if(p.autoBreak)toggleTimer();
+ }else{notify("APEX","Open APEX to start today's plan.");toast("Back to focus");setPhase("Focus",p.focus)}
+ checkBadges();
+}
 function toggleTimer(){
-  if(timerInt){ stopTimer(); return; }
-  timerEndAt=Date.now()+timerLeft*1000; $("startBtn").textContent="Pause";
-  timerInt=setInterval(()=>{ timerLeft=Math.max(0,Math.round((timerEndAt-Date.now())/1000)); drawTimer();
-    if(timerLeft<=0){ stopTimer(); finishTimer(); } },250);
+ if(timer.int){stopInt();render();return}
+ if(timer.stopwatch){const start=Date.now()-timer.elapsed*1000;
+  timer.int=setInterval(()=>{timer.elapsed=Math.floor((Date.now()-start)/1000);const el=$("timerBig");if(el)el.textContent=fmtClock(timer.elapsed)},500);render();return}
+ timer.endAt=Date.now()+timer.left*1000;
+ timer.int=setInterval(()=>{timer.left=Math.max(0,Math.round((timer.endAt-Date.now())/1000));
+  const el=$("timerBig");if(el)el.textContent=fmtClock(timer.left);
+  const bar=$("timerBar");if(bar)bar.style.width=(timer.total?(1-timer.left/timer.total)*100:0)+"%";
+  document.title="APEX · "+fmtClock(timer.left)+" "+timer.mode;
+  if(timer.left<=0){stopInt();document.title="APEX";finishPhase()}},250);
+ render();
 }
-function resetTimer(){ stopTimer(); timerLeft=timerTotal; drawTimer(); }
-function finishTimer(){
-  try{ const ctx=new (window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();
-    o.connect(g); g.connect(ctx.destination); o.frequency.value=880; g.gain.setValueAtTime(.2,ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+1.2); o.start(); o.stop(ctx.currentTime+1.2); }catch(e){}
-  if(navigator.vibrate) navigator.vibrate([200,100,200]);
-  if(timerMode==="Focus"){ state.focusLog.push({id:uid(),date:new Date().toISOString().slice(0,10),minutes:Math.round(timerTotal/60),label:$("focusLabel").value.trim()||"Focus",ts:Date.now()});
-    save(); render(); toast("Focus session complete. Well done!"); setTimer(5,"Break"); }
-  else { toast("Break over — back to focus"); setTimer(25,"Focus"); }
+function fmtClock(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
+ return (h?h+":":"")+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0")}
+function scrFocus(){
+ const p=state.settings.pomo,log=[...state.focusLog].reverse().slice(0,30);
+ const label=timer.stopwatch?"Stopwatch":timer.mode==="Focus"?"FOCUS TIME":timer.mode.toUpperCase();
+ return head("Focus","Pomodoro · Plan it. Focus. Crack it.")+
+ `<div class="card" style="text-align:center"><div class="muted" style="letter-spacing:.14em">${label}${timer.int?" · LIVE":""}</div>
+ <div class="timerbig" id="timerBig">${fmtClock(timer.stopwatch?timer.elapsed:timer.left)}</div>
+ <div class="progress"><i id="timerBar" style="width:${timer.total?(1-timer.left/timer.total)*100:0}%"></i></div>
+ <label style="text-align:left">Subject (optional)</label>
+ <select id="focusSubject" onchange="timer.label=this.value">
+ <option value="">No subject</option>${state.subjects.map(s=>`<option ${timer.label===s.name?"selected":""}>${esc(s.name)}</option>`).join("")}</select>
+ <div class="row" style="justify-content:center;margin-top:16px">
+ <button style="min-width:140px" onclick="toggleTimer()">${timer.int?"Pause":(timer.left<timer.total||timer.elapsed?"Resume":"Start")}</button>
+ <button class="secondary" onclick="confirmBox('Discard this session?','',()=>{stopInt();timer.left=timer.total;timer.elapsed=0;render()},'Reset (discard)')">Reset (discard)</button>
+ <button class="secondary" onclick="stopInt();finishPhase()">Skip to next phase</button></div>
+ <div class="chiprow" style="justify-content:center;margin-top:14px">
+ <button class="chip ${timer.mode==="Focus"&&!timer.stopwatch?"on":""}" onclick="setPhase('Focus',state.settings.pomo.focus)">Focus ${p.focus}m</button>
+ <button class="chip ${timer.mode==="Short break"?"on":""}" onclick="setPhase('Short break',state.settings.pomo.short)">SHORT BREAK ${p.short}m</button>
+ <button class="chip ${timer.mode==="Long break"?"on":""}" onclick="setPhase('Long break',state.settings.pomo.long)">LONG BREAK ${p.long}m</button>
+ <button class="chip ${timer.stopwatch?"on":""}" onclick="stopInt();timer.stopwatch=true;timer.elapsed=0;render()">Stopwatch</button></div>
+ ${timer.stopwatch?`<button class="secondary" onclick="saveStopwatch()">Save session</button>`:""}
+ <hr><div class="row"><input id="goalMin" type="number" min="1" max="720" placeholder="Custom goal (minutes)" class="grow">
+ <button class="secondary" onclick="const v=parseInt(document.getElementById('goalMin').value);if(!v||v<1||v>720){toast('Enter minutes between 1 and 720')}else setPhase('Focus',v)">SET GOAL OR START</button></div>
+ <p><button class="secondary small" onclick="pomoSettings()">Pomodoro Settings</button>
+ <button class="secondary small" onclick="addStudyTime()">Add Study Time</button></p>
+ <div class="muted">Focused today ${fmtMin(studyOn(todayStr()))} · Total focus ${fmtMin(state.focusLog.reduce((s,f)=>s+f.minutes,0))} · Sessions ${state.focusLog.length}</div></div>
+ <div class="card"><h2>Study sessions</h2><p class="muted">Finished focus sessions are saved here.</p>
+ ${log.length?log.map(f=>`<div class="item"><span class="badge">${fmtDate(f.date)}</span>
+ <div class="grow"><b>${esc(f.label||"Focus")}</b><div class="muted small">${esc(f.mode||"Pomodoro")}</div></div>
+ <span>${fmtMin(f.minutes)}</span><button class="del" onclick="delSession('${f.id}')">✕</button></div>`).join("")
+ :emptyState("No focus sessions yet")}</div>`;
+}
+function saveStopwatch(){stopInt();const mins=Math.round(timer.elapsed/60);
+ if(mins<1){toast("Session under 1 minute was not saved");render();return}
+ state.focusLog.push({id:uid(),date:todayStr(),minutes:mins,label:timer.label||"Focus",mode:"Stopwatch",ts:Date.now()});
+ timer.elapsed=0;save();render();toast("Saved "+fmtMin(mins));checkBadges()}
+function delSession(id){confirmBox("Delete this session?","",()=>{state.focusLog=state.focusLog.filter(f=>f.id!==id);save();render()})}
+function pomoSettings(){const p=state.settings.pomo;
+ openForm("Pomodoro Settings",[
+  {k:"focus",label:"Focus (minutes)",type:"number",value:p.focus,min:1,max:720},
+  {k:"short",label:"Short break (minutes)",type:"number",value:p.short,min:1,max:120},
+  {k:"long",label:"Long break (minutes)",type:"number",value:p.long,min:1,max:240},
+  {k:"longAfter",label:"Long break after (sessions)",type:"number",value:p.longAfter,min:1,max:12},
+  {k:"autoBreak",label:"Auto-start breaks",type:"checkbox",value:p.autoBreak},
+  {k:"vibration",label:"Vibration",type:"checkbox",value:p.vibration},
+  {k:"keySounds",label:"Key sounds",type:"checkbox",value:p.keySounds}
+ ],v=>{Object.assign(p,{focus:+v.focus||25,short:+v.short||5,long:+v.long||15,longAfter:+v.longAfter||4,autoBreak:v.autoBreak,vibration:v.vibration,keySounds:v.keySounds});
+  save();if(!timer.int)setPhase("Focus",p.focus);else render();toast("Save Settings — done")},"Save Settings");
 }
 
-/* ---------- Backup ---------- */
+/* ---------- SYLLABUS ---------- */
+let sylSearch="";
+function scrSyllabus(){
+ const list=state.subjects.filter(s=>s.name.toLowerCase().includes(sylSearch.toLowerCase()));
+ return head("Syllabus","Syllabus Completion "+syllabusPct()+"%")+
+ `<input placeholder="Search subjects" value="${esc(sylSearch)}" oninput="sylSearch=this.value;render();const i=document.querySelector('input');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+ <div style="height:12px"></div>
+ <div class="card"><div class="row"><b class="grow">Overall Progress</b><span class="badge lime">${syllabusPct()}%</span></div>
+ <div class="progress"><i style="width:${syllabusPct()}%"></i></div>
+ <div class="row"><button class="secondary small" onclick="go('revision')">Revision</button>
+ <button class="secondary small" onclick="reorderSubjects()">Reorder Subjects</button>
+ <button class="secondary small" onclick="markCompleted()">Mark Completed Subjects</button></div></div>`+
+ (list.length?list.map(s=>{
+  const t=s.chapters.length,d=s.chapters.filter(c=>c.status==="Done").length,p=t?Math.round(d/t*100):0;
+  return `<div class="card"><div class="row"><h2 class="grow">${esc(s.name)} ${s.weak?'<span class="badge red">Weak</span>':""}</h2>
+  <span class="badge">${d}/${t} · ${p}%</span>
+  <button class="secondary small" onclick="subjectOptions('${s.id}')">Subject options</button></div>
+  <div class="progress"><i style="width:${p}%"></i></div>
+  ${s.chapters.length?s.chapters.map(c=>`<div class="item">
+   <button class="circle ${c.status==="Done"?"done":""}" onclick="cycleChapter('${s.id}','${c.id}')">${c.status==="Done"?"✓":c.status==="In Progress"?"◐":""}</button>
+   <div class="grow"><span class="${c.status==="Done"?"doneText":""}">${esc(c.name)}</span>
+   <div class="muted small">${esc(c.status)}${c.weak?" · Weak":""}${c.lastRevised?" · Last revised in round "+c.revisedRound:""}</div></div>
+   <button class="secondary small" onclick="chapterOptions('${s.id}','${c.id}')">⋯</button></div>`).join("")
+   :emptyState("No chapters yet")}
+  <p><button class="secondary small" onclick="addChapters('${s.id}')">Add Chapters</button></p></div>`;
+ }).join(""):emptyState(state.subjects.length?"Nothing matches":"No subjects"))+
+ (state.subjects.length?"":`<p class="muted" style="text-align:center">Add a subject to start tracking chapters.</p>`);
+}
+function cycleChapter(sid,cid){const c=state.subjects.find(s=>s.id===sid).chapters.find(c=>c.id===cid);
+ c.status=c.status==="Not Started"?"In Progress":c.status==="In Progress"?"Done":"Not Started";save();render()}
+function subjectForm(s){
+ openForm(s?"Edit Subject":"Add Subject",[{k:"name",label:"Subject name",value:s?s.name:""}],
+ v=>{const n=v.name.trim();if(!n){toast("Enter a subject name");return false}
+  if(state.subjects.some(x=>x.name.toLowerCase()===n.toLowerCase()&&(!s||x.id!==s.id))){toast("A subject with this name already exists");return false}
+  if(s)s.name=n;else state.subjects.push({id:uid(),name:n,weak:false,chapters:[]});save();render()});
+}
+function subjectOptions(id){const s=state.subjects.find(x=>x.id===id);
+ openForm("Subject options",[
+  {k:"act",label:s.name,type:"select",options:["Edit subject",s.weak?"Unmark weak":"Mark as weak","Add Chapters","Delete subject"]}
+ ],v=>{if(v.act==="Edit subject")setTimeout(()=>subjectForm(s),50);
+  else if(v.act.includes("weak")){s.weak=!s.weak;save();render()}
+  else if(v.act==="Add Chapters")setTimeout(()=>addChapters(id),50);
+  else confirmBox("Delete subject?","It moves to the Recycle Bin (Settings) and can be restored.",()=>{
+   toRecycle("subject",s.name,s);state.subjects=state.subjects.filter(x=>x.id!==id);save();render()})},"Select");
+}
+function addChapters(sid){
+ openForm("Add Chapters",[{k:"list",label:"Enter a title or paste a list. Use a new line or comma to separate.",type:"textarea"}],
+ v=>{const names=v.list.split(/[\n,]/).map(x=>x.trim()).filter(Boolean);if(!names.length)return false;
+  const s=state.subjects.find(x=>x.id===sid);let added=0;
+  names.forEach(n=>{if(!s.chapters.some(c=>c.name.toLowerCase()===n.toLowerCase())){
+   s.chapters.push({id:uid(),name:n,status:"Not Started",weak:false,revisedRound:0,lastRevised:""});added++}});
+  save();render();toast(added?added+" chapters added":"Those chapters already exist")},"Add chapters");
+}
+function chapterOptions(sid,cid){const s=state.subjects.find(x=>x.id===sid),c=s.chapters.find(x=>x.id===cid);
+ openForm(c.name,[
+  {k:"act",label:"Chapter",type:"select",options:["Mark as Complete","Mark as pending","In Progress",c.weak?"Unmark weak":"Mark as weak","Rename chapter","Delete chapter"]}
+ ],v=>{if(v.act==="Mark as Complete")c.status="Done";
+  else if(v.act==="Mark as pending")c.status="Not Started";
+  else if(v.act==="In Progress")c.status="In Progress";
+  else if(v.act.includes("weak"))c.weak=!c.weak;
+  else if(v.act==="Rename chapter"){setTimeout(()=>openForm("Rename chapter",[{k:"name",label:"Chapter",value:c.name}],
+   x=>{c.name=x.name.trim()||c.name;save();render()}),50);return}
+  else{s.chapters=s.chapters.filter(x=>x.id!==cid)}
+  save();render()},"Select");
+}
+function reorderSubjects(){
+ openForm("Reorder Subjects",state.subjects.map((s,i)=>({k:"p"+s.id,label:s.name+" — position",type:"number",value:i+1,min:1})),
+ v=>{state.subjects.sort((a,b)=>(+v["p"+a.id]||99)-(+v["p"+b.id]||99));save();render();
+  toast("Drag the handle to change the order everywhere in the app.")});
+}
+function markCompleted(){let n=0;state.subjects.forEach(s=>{if(s.chapters.length&&s.chapters.every(c=>c.status==="Done"))n++});
+ toast(n?n+" Completed subjects":"No completed subjects yet")}
+
+/* ---------- REVISION ---------- */
+function scrRevision(){
+ const items=[];state.subjects.forEach(s=>s.chapters.forEach(c=>{if(c.status==="In Progress"||c.status==="Done")items.push({s,c})}));
+ const revised=items.filter(x=>x.c.revisedRound===state.revisionRound).length;
+ return backHead("Revision")+
+ `<div class="card"><h2>Weekly Revision · Revision ${state.revisionRound}</h2>
+ <p class="muted">Only chapters marked In Progress or Done appear here. Tap to mark revised.</p>
+ <div class="progress"><i style="width:${items.length?revised/items.length*100:0}%"></i></div>
+ <div class="muted">${revised} studied chapters revised / ${items.length}</div>
+ <p><button onclick="state.revisionRound++;save();render()">Start Revision ${state.revisionRound+1}</button></p></div>`+
+ (items.length?`<div class="card">${items.map(({s,c})=>`<div class="item">
+  <button class="circle ${c.revisedRound===state.revisionRound?"done":""}" onclick="markRevised('${s.id}','${c.id}')">${c.revisedRound===state.revisionRound?"✓":""}</button>
+  <div class="grow"><b>${esc(c.name)}</b><div class="muted small">${esc(s.name)} · ${esc(c.status)}${c.lastRevised?" · Last revised in round "+c.revisedRound+" ("+fmtDate(c.lastRevised)+")":""}</div></div></div>`).join("")}</div>`
+ :emptyState("No revision started")+`<p class="muted" style="text-align:center">Mark chapters In Progress or Done in Syllabus to revise them here.</p>`);
+}
+function markRevised(sid,cid){const c=state.subjects.find(s=>s.id===sid).chapters.find(c=>c.id===cid);
+ c.revisedRound=c.revisedRound===state.revisionRound?0:state.revisionRound;c.lastRevised=todayStr();save();render()}
+
+/* ---------- FLASHCARDS / QUIZ ---------- */
+let deckId=null,cardIdx=0,flipped=false,quiz=null;
+function curDeck(){return state.decks.find(d=>d.id===deckId)||state.decks[0]}
+function scrFlashcards(){
+ const deck=curDeck();if(deck)deckId=deck.id;
+ let quizHtml="";
+ if(quiz&&deck){
+  const c=deck.cards[quiz.i];
+  if(!c)quizHtml=`<div class="card"><h2>Quiz result</h2><div class="big">You scored ${quiz.right}/${quiz.total}</div>
+   <p><button onclick="startQuiz()">Practice again</button> <button class="secondary" onclick="quiz=null;render()">Close</button></p></div>`;
+  else quizHtml=`<div class="card"><div class="muted">QUESTION ${quiz.i+1}/${deck.cards.length} · Score ${quiz.right}/${quiz.total}</div>
+   <h2 style="margin-top:8px">${esc(c.q)}</h2>
+   ${quiz.opts.map(o=>`<button class="opt ${quiz.picked?o===c.a?"right":o===quiz.picked?"wrong":"":""}" onclick="quizPick('${esc(o).replace(/'/g,"\\'")}')">${esc(o)}</button>`).join("")}
+   ${quiz.picked?`<p class="muted">${quiz.picked===c.a?"You knew":"Correct answer: "+esc(c.a)}</p>
+   <button onclick="quizNext()">Next</button>`:""}
+   <p><button class="secondary small" onclick="quiz=null;render()">Quit</button></p></div>`;
+ }
+ return backHead("Flashcards")+
+ `<p class="muted">Make your own questions and practise them as flashcards or a timed-free MCQ quiz.</p>
+ <div class="chiprow">${state.decks.map(d=>`<button class="chip ${deck&&d.id===deck.id?"on":""}" onclick="deckId='${d.id}';cardIdx=0;flipped=false;quiz=null;render()">${esc(d.name)} (${d.cards.length})</button>`).join("")}
+ <button class="chip" onclick="deckForm()">+ New Deck</button></div>`+
+ (deck?`<div class="row"><h2 class="grow">${esc(deck.name)}</h2><span class="badge">Cards (${deck.cards.length})</span>
+ <button class="secondary small" onclick="deckOptions('${deck.id}')">Deck options</button></div>
+ ${quizHtml}
+ ${deck.cards.length?`<div class="flash" onclick="flipped=!flipped;render()">
+   <div><div class="muted small" style="letter-spacing:.12em">${flipped?"ANSWER":"QUESTION"} · ${cardIdx+1}/${deck.cards.length}</div>
+   <div style="margin-top:10px">${esc(flipped?deck.cards[cardIdx].a:deck.cards[cardIdx].q)}</div></div></div>
+  <div class="row" style="justify-content:center">
+  <button class="secondary" onclick="moveCard(-1)">‹ Previous</button>
+  <button class="secondary" onclick="flipped=!flipped;render()">Check answer</button>
+  <button class="secondary" onclick="moveCard(1)">Next ›</button></div>
+  <p style="text-align:center"><button onclick="startQuiz()">Start Quiz</button></p>`
+ :emptyState("No cards")+`<p class="muted" style="text-align:center">Add a question and its answer.</p>`}
+ <div class="card"><h2>Cards (${deck.cards.length})</h2>
+ ${deck.cards.map(c=>`<div class="item"><div class="grow"><b>${esc(c.q)}</b><div class="muted">${esc(c.a)}</div></div>
+ <button class="secondary small" onclick="cardForm('${deck.id}','${c.id}')">Edit Card</button>
+ <button class="del" onclick="delCard('${deck.id}','${c.id}')">✕</button></div>`).join("")||emptyState("No cards")}
+ <p><button onclick="cardForm('${deck.id}')">Add Card</button></p></div>`
+ :emptyState("No decks yet")+`<p class="muted" style="text-align:center">Create a deck and add questions.</p>`);
+}
+function moveCard(d){const deck=curDeck();if(!deck||!deck.cards.length)return;
+ cardIdx=(cardIdx+d+deck.cards.length)%deck.cards.length;flipped=false;render()}
+function deckForm(){openForm("New Deck",[{k:"name",label:"Deck"}],v=>{if(!v.name.trim())return false;
+ const d={id:uid(),name:v.name.trim(),cards:[]};state.decks.push(d);deckId=d.id;save();render()},"Create")}
+function deckOptions(id){const d=state.decks.find(x=>x.id===id);
+ openForm("Deck options",[{k:"act",label:d.name,type:"select",options:["Rename deck","Add Card","Delete deck"]}],
+ v=>{if(v.act==="Rename deck")setTimeout(()=>openForm("Rename deck",[{k:"name",label:"Deck",value:d.name}],
+   x=>{d.name=x.name.trim()||d.name;save();render()}),50);
+  else if(v.act==="Add Card")setTimeout(()=>cardForm(id),50);
+  else confirmBox("Delete deck?","",()=>{state.decks=state.decks.filter(x=>x.id!==id);deckId=null;save();render();toast("Deck deleted")})},"Select");
+}
+function cardForm(deckIdArg,cardId){const deck=state.decks.find(d=>d.id===deckIdArg);
+ const c=cardId?deck.cards.find(x=>x.id===cardId):null;
+ openForm(c?"Edit Card":"Add Card",[
+  {k:"q",label:"Question",value:c?c.q:""},{k:"a",label:"Answer",value:c?c.a:""},
+  {k:"w",label:"Wrong options (optional, for MCQ) — comma separated",value:c?(c.wrongs||[]).join(", "):""}
+ ],v=>{if(!v.q.trim()||!v.a.trim()){toast("Question and answer are required");return false}
+  const data={q:v.q.trim(),a:v.a.trim(),wrongs:v.w.split(",").map(x=>x.trim()).filter(Boolean)};
+  if(c)Object.assign(c,data);else deck.cards.push({id:uid(),...data});
+  save();render();toast("Card added")});
+}
+function delCard(deckIdArg,cardId){confirmBox("Delete this card?","",()=>{
+ const d=state.decks.find(x=>x.id===deckIdArg);d.cards=d.cards.filter(c=>c.id!==cardId);cardIdx=0;save();render()})}
+function quizOpts(deck,c){let pool=[...(c.wrongs||[])];
+ deck.cards.forEach(x=>{if(x.id!==c.id&&!pool.includes(x.a))pool.push(x.a)});
+ pool=pool.sort(()=>Math.random()-.5).slice(0,3);
+ return [...pool,c.a].sort(()=>Math.random()-.5)}
+function startQuiz(){const deck=curDeck();
+ if(!deck||deck.cards.length<2){toast("Add at least 2 cards (or wrong options) to start a quiz");return}
+ quiz={i:0,right:0,total:0,picked:null,opts:quizOpts(deck,deck.cards[0])};render()}
+function quizPick(o){if(quiz.picked)return;const deck=curDeck(),c=deck.cards[quiz.i];
+ quiz.picked=o;quiz.total++;if(o===c.a)quiz.right++;render()}
+function quizNext(){const deck=curDeck();quiz.i++;quiz.picked=null;
+ if(quiz.i<deck.cards.length)quiz.opts=quizOpts(deck,deck.cards[quiz.i]);render()}
+
+/* ---------- EXAMS ---------- */
+function scrExams(){
+ const list=[...state.exams].sort((a,b)=>(examDate(a)||"9999").localeCompare(examDate(b)||"9999"));
+ return backHead("Exams")+`<div class="row"><h2 class="grow">Manage Exam Dates</h2>
+ <button class="small" onclick="examForm()">Add Exam</button></div>
+ <p class="muted">Add your exam with exact, tentative or TBA date.</p>`+
+ (list.length?list.map(e=>{const d=daysUntil(examDate(e));
+  return `<div class="card"><div class="row"><div class="grow">
+  <div class="muted small" style="letter-spacing:.1em">${e.pinned?"PINNED COUNTDOWN":e.type==="Academic"?"ACADEMIC COUNTDOWN":"GENERAL COUNTDOWN"}</div>
+  <h2 style="margin:4px 0">${esc(e.name)}</h2>
+  <div class="muted">${e.kind==="tba"?"To Be Announced. Set a target prep date (optional) to keep a countdown going.":
+   e.kind==="tentative"?"Tentative · "+(e.month?MONTHS[+e.month.slice(5)-1]+" "+e.month.slice(0,4):"")+" · Countdown runs to the 1st of the chosen month.":
+   "Scheduled exam date · "+fmtDate(e.date)}${e.institute?" · "+esc(e.institute):""}${e.classProgram?" · "+esc(e.classProgram):""}
+  ${e.regNo?"<br>REG NO "+esc(e.regNo):""}${e.rollNo?" · ROLL NO "+esc(e.rollNo):""}</div></div>
+  <div style="text-align:center"><div class="big">${d===null?"TBA":d<0?"—":d}</div><div class="muted small">${d===null?"":d<0?"Exam date passed":d===0?"Today!":"DAYS"}</div></div></div>
+  <div class="row" style="margin-top:10px">
+  <button class="secondary small" onclick="pinExam('${e.id}')">${e.pinned?"Unpin":"Pin countdown"}</button>
+  <button class="secondary small" onclick="examForm(state.exams.find(x=>x.id==='${e.id}'))">Edit</button>
+  <button class="secondary small" onclick="delExam('${e.id}')">Delete exam</button></div>
+  <h3>Class Tests</h3>
+  ${e.tests.length?e.tests.map(t=>`<div class="item"><b class="grow">${esc(t.name)}</b><span class="muted">${fmtDate(t.date)}</span>
+   <button class="del" onclick="removeTest('${e.id}','${t.id}')">✕</button></div>`).join(""):emptyState("No class tests")}
+  <button class="secondary small" onclick="addTest('${e.id}')">Add test</button></div>`}).join("")
+ :emptyState("No exams here")+`<p class="muted" style="text-align:center">Add your exam date to start the countdown</p>`);
+}
+function examForm(e){
+ openForm(e?"Edit Exam":"Add Exam",[
+  {k:"name",label:"Exam name, e.g. IBPS PO Prelims",value:e?e.name:""},
+  {k:"type",label:"Type",type:"select",options:["General","Academic"],value:e?e.type:"General"},
+  {k:"kind",label:"Date type",type:"select",options:[{v:"exact",l:"Exact Date"},{v:"tentative",l:"Tentative"},{v:"tba",l:"TBA"}],value:e?e.kind:"exact"},
+  {k:"date",label:"Exact Date",type:"date",value:e?e.date:""},
+  {k:"month",label:"SELECT TENTATIVE MONTH",type:"month",value:e?e.month:""},
+  {k:"targetDate",label:"Target prep date (optional)",type:"date",value:e?e.targetDate:""},
+  {k:"institute",label:"Institute / Coaching",value:e?e.institute:""},
+  {k:"classProgram",label:"Class / Program",value:e?e.classProgram:""},
+  {k:"regNo",label:"Registration number",value:e?e.regNo:""},
+  {k:"rollNo",label:"Roll number",value:e?e.rollNo:""},
+  {k:"pinned",label:"Pin countdown on Home",type:"checkbox",value:e?e.pinned:false}
+ ],v=>{if(!v.name.trim()){toast("Enter the exam name");return false}
+  const data={name:v.name.trim(),type:v.type,kind:v.kind,date:v.date,month:v.month,targetDate:v.targetDate,
+   institute:v.institute.trim(),classProgram:v.classProgram.trim(),regNo:v.regNo.trim(),rollNo:v.rollNo.trim(),pinned:v.pinned};
+  if(data.pinned)state.exams.forEach(x=>x.pinned=false);
+  if(e)Object.assign(e,data);else state.exams.push({id:uid(),tests:[],...data});
+  save();render()});
+}
+function pinExam(id){const e=state.exams.find(x=>x.id===id);const was=e.pinned;
+ state.exams.forEach(x=>x.pinned=false);e.pinned=!was;save();render()}
+function delExam(id){const e=state.exams.find(x=>x.id===id);
+ confirmBox("Delete exam?","It moves to the Recycle Bin and can be restored from Settings.",()=>{
+ toRecycle("exam",e.name,e);state.exams=state.exams.filter(x=>x.id!==id);save();render()})}
+function addTest(examId){openForm("Add test",[
+ {k:"name",label:"Test name, e.g. IBPS PO Mock 12"},{k:"date",label:"Date",type:"date",value:todayStr()}],
+ v=>{if(!v.name.trim()){toast("Enter the test name");return false}
+  state.exams.find(e=>e.id===examId).tests.push({id:uid(),name:v.name.trim(),date:v.date});save();render()},"Add test")}
+function removeTest(examId,testId){const e=state.exams.find(x=>x.id===examId);
+ e.tests=e.tests.filter(t=>t.id!==testId);save();render()}
+
+/* ---------- RESULTS ---------- */
+let resultFilter="All results";
+function scrResults(){
+ const list=state.results.filter(r=>resultFilter==="All results"||r.type===resultFilter)
+  .sort((a,b)=>b.date.localeCompare(a.date));
+ const avg=state.results.length?Math.round(state.results.reduce((s,r)=>s+r.score/r.max*100,0)/state.results.length):0;
+ const best=state.results.length?Math.max(...state.results.map(r=>Math.round(r.score/r.max*100))):0;
+ return backHead("Results")+`<p class="muted">Log every mock and sectional test to see your trend.</p>
+ <div class="grid"><div class="card"><div class="muted">Tests logged</div><div class="big">${state.results.length}</div></div>
+ <div class="card"><div class="muted">Average · Best</div><div class="big">${avg}% · ${best}%</div></div></div>
+ <div class="chiprow">${["All results",...new Set(state.results.map(r=>r.type))].map(t=>
+  `<button class="chip ${resultFilter===t?"on":""}" onclick="resultFilter='${esc(t).replace(/'/g,"\\'")}';render()">${esc(t)}</button>`).join("")}</div>
+ <div class="card"><h2>Exam Results</h2>
+ ${list.length?list.map(r=>{const p=Math.round(r.score/r.max*100);
+  return `<div class="item"><div class="grow"><b>${esc(r.name)}</b>
+  <div class="muted small">${esc(r.type)} · ${fmtDate(r.date)}</div>
+  <div class="progress"><i style="width:${p}%"></i></div></div>
+  <span class="badge lime">${r.score}/${r.max} · ${p}%</span>
+  <button class="secondary small" onclick="resultForm(state.results.find(x=>x.id==='${r.id}'))">Edit Result</button>
+  <button class="del" onclick="delResult('${r.id}')">✕</button></div>`}).join("")
+ :emptyState("No results yet")}
+ <p><button onclick="resultForm()">Add Result</button></p>
+ <p class="muted">Deep Mock Analysis · Weak Topic Practice — log your score after each test.</p></div>`;
+}
+function resultForm(r){
+ openForm(r?"Edit Result":"Add Result",[
+  {k:"name",label:"Test name, e.g. IBPS PO Mock 12",value:r?r.name:""},
+  {k:"type",label:"Type",type:"select",options:RESULT_TYPES,value:r?r.type:"Full Mock Test"},
+  {k:"score",label:"Score",type:"number",step:"0.25",value:r?r.score:""},
+  {k:"max",label:"Maximum",type:"number",step:"0.25",value:r?r.max:100},
+  {k:"date",label:"Date",type:"date",value:r?r.date:todayStr()}
+ ],v=>{if(!v.name.trim()){toast("Enter the test name");return false}
+  const score=parseFloat(v.score),max=parseFloat(v.max);
+  if(isNaN(score)||isNaN(max)||max<=0||score<0){toast("Enter a valid score and maximum");return false}
+  if(score>max){toast("Score cannot be more than the maximum");return false}
+  const data={name:v.name.trim(),type:v.type,score,max,date:v.date};
+  if(r)Object.assign(r,data);else state.results.push({id:uid(),...data});save();render()},"Add result");
+}
+function delResult(id){confirmBox("Delete result?","",()=>{state.results=state.results.filter(r=>r.id!==id);save();render()})}
+
+/* ---------- ACCOUNTS ---------- */
+function balance(acc){let b=+acc.opening||0;
+ state.records.forEach(r=>{if(r.type==="Income"&&r.accountId===acc.id)b+=r.amount;
+  if(r.type==="Expense"&&r.accountId===acc.id)b-=r.amount;
+  if(r.type==="Transfer"&&r.accountId===acc.id)b-=r.amount;
+  if(r.type==="Transfer"&&r.toAccountId===acc.id)b+=r.amount});return b}
+let recordSearch="";
+function scrAccounts(){
+ const total=state.accounts.reduce((s,a)=>s+balance(a),0);
+ const recs=state.records.filter(r=>!recordSearch||(r.category+r.note+r.type).toLowerCase().includes(recordSearch.toLowerCase()))
+  .sort((a,b)=>b.date.localeCompare(a.date));
+ const accName=id=>(state.accounts.find(a=>a.id===id)||{}).name||"Deleted account";
+ return backHead("Accounts")+
+ `<div class="card hero"><div class="muted">Total balance</div><div class="big">${inr(total)}</div>
+ <div class="muted">Add Cash, Bank or UPI to track balances.</div></div>`+
+ (state.accounts.length?state.accounts.map(a=>`<div class="card"><div class="row">
+  <div class="grow"><h2 style="margin:0">${esc(a.name)}</h2><div class="muted">${esc(a.kind)}</div></div>
+  <b style="font-size:20px">${inr(balance(a))}</b>
+  <button class="secondary small" onclick="accountForm(state.accounts.find(x=>x.id==='${a.id}'))">Edit Account</button>
+  <button class="del" onclick="delAccount('${a.id}')">✕</button></div></div>`).join("")
+ :emptyState("No accounts"))+
+ `<p><button onclick="accountForm()">Add Account</button>
+ <button class="secondary" onclick="recordForm()">Add Record</button></p>
+ <div class="card"><h2>Transactions</h2>
+ <input placeholder="Search" value="${esc(recordSearch)}" oninput="recordSearch=this.value;render();const i=document.querySelector('.card input');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+ ${recs.length?recs.map(r=>`<div class="item"><span class="badge ${r.type==="Income"?"lime":r.type==="Expense"?"red":""}">${esc(r.type)}</span>
+ <div class="grow"><b>${esc(r.category||r.type)}</b><div class="muted small">${fmtDate(r.date)} · ${esc(accName(r.accountId))}${r.type==="Transfer"?" → "+esc(accName(r.toAccountId)):""}${r.note?" · "+esc(r.note):""}</div></div>
+ <b>${r.type==="Expense"?"-":r.type==="Income"?"+":""}${inr(r.amount)}</b>
+ <button class="secondary small" onclick="recordForm(state.records.find(x=>x.id==='${r.id}'))">Edit Record</button>
+ <button class="del" onclick="delRecord('${r.id}')">✕</button></div>`).join("")
+ :emptyState(recordSearch?"No records found":"No records on this day")}</div>`;
+}
+function accountForm(a){
+ openForm(a?"Edit Account":"Add Account",[
+  {k:"name",label:"Account name",value:a?a.name:"",placeholder:"Cash / Bank / UPI"},
+  {k:"kind",label:"Type",type:"select",options:["Cash","Bank","UPI"],value:a?a.kind:"Cash"},
+  {k:"opening",label:"Opening balance",type:"number",step:"0.01",value:a?a.opening:0}
+ ],v=>{if(!v.name.trim()){toast("Enter an account name");return false}
+  if(isNaN(parseFloat(v.opening))){toast("Opening balance must be a number");return false}
+  const data={name:v.name.trim(),kind:v.kind,opening:parseFloat(v.opening)};
+  if(a)Object.assign(a,data);else state.accounts.push({id:uid(),...data});save();render()});
+}
+function delAccount(id){confirmBox("Delete account?","",()=>{
+ state.accounts=state.accounts.filter(a=>a.id!==id);save();render();toast("Deleted account")})}
+function recordForm(r){
+ if(!state.accounts.length){toast("Add an account first (Accounts tab)");return}
+ const opts=state.accounts.map(a=>({v:a.id,l:a.name+" ("+a.kind+")"}));
+ openForm(r?"Edit Record":"Add Record",[
+  {k:"type",label:"Type",type:"select",options:["Expense","Income","Transfer"],value:r?r.type:"Expense"},
+  {k:"amount",label:"Amount",type:"number",step:"0.01",value:r?r.amount:""},
+  {k:"accountId",label:"From account",type:"select",options:opts,value:r?r.accountId:opts[0].v},
+  {k:"toAccountId",label:"To account (Transfer)",type:"select",options:opts,value:r?r.toAccountId:(opts[1]?opts[1].v:opts[0].v)},
+  {k:"category",label:"Category / Subject",type:"select",options:[...CATEGORIES,...state.subjects.map(s=>s.name)],value:r?r.category:"Food"},
+  {k:"note",label:"Note (optional)",value:r?r.note:""},
+  {k:"date",label:"Date",type:"date",value:r?r.date:todayStr()}
+ ],v=>{const amount=parseFloat(v.amount);
+  if(isNaN(amount)||amount<=0){toast("Enter an amount greater than 0");return false}
+  if(v.type==="Transfer"&&v.accountId===v.toAccountId){toast("Pick a different account to transfer to");return false}
+  const data={type:v.type,amount,accountId:v.accountId,toAccountId:v.toAccountId,category:v.category,note:v.note.trim(),date:v.date};
+  if(r)Object.assign(r,data);else state.records.push({id:uid(),...data});save();render()});
+}
+function delRecord(id){confirmBox("Delete this record?","",()=>{state.records=state.records.filter(r=>r.id!==id);save();render()})}
+
+/* ---------- ATTENDANCE ---------- */
+function scrAttendance(){
+ const today=state.attendance.filter(a=>a.date===todayStr());
+ const open=today.find(a=>!a.out);
+ const days=[...new Set(state.attendance.map(a=>a.date))].sort().reverse().slice(0,30);
+ return backHead("Attendance")+
+ `<div class="card"><h2>Daily Attendance</h2>
+ <div class="row"><span class="badge ${open?"lime":""}">${open?"Present · Checked in at "+esc(open.in):today.length?"Checked out":"Absent"}</span>
+ <span class="muted">Today's check-ins: ${today.length}</span></div>
+ <p>${open?`<button onclick="checkOut('${open.id}')">Check Out</button>`
+   :`<button onclick="checkIn()">${today.length?"Check In Again":"Check In"}</button>`}</p></div>
+ <div class="card"><h2>Attendance History</h2>
+ ${days.length?days.map(ds=>`<h3>${fmtDate(ds)}${studyOn(ds)===0?" · Studied (rest day)":" · Studied "+fmtMin(studyOn(ds))}</h3>`+
+  state.attendance.filter(a=>a.date===ds).map(a=>`<div class="item"><span class="badge lime">Present</span>
+  <span class="grow">${esc(a.in)} – ${esc(a.out||"—")}</span>
+  <button class="del" onclick="delCheckin('${a.id}')">✕</button></div>`).join("")).join("")
+ :emptyState("No check-ins yet")}</div>`;
+}
+function checkIn(){state.attendance.push({id:uid(),date:todayStr(),in:new Date().toTimeString().slice(0,5),out:""});save();render();toast("Checked in at "+fmtTime(new Date().toTimeString().slice(0,5)))}
+function checkOut(id){const a=state.attendance.find(x=>x.id===id);a.out=new Date().toTimeString().slice(0,5);save();render()}
+function delCheckin(id){confirmBox("Delete this check-in?","",()=>{state.attendance=state.attendance.filter(a=>a.id!==id);save();render()})}
+
+/* ---------- TO-DO / REMINDERS ---------- */
+let todoSearch="";
+function scrTodo(){
+ const list=state.tasks.filter(t=>!todoSearch||t.title.toLowerCase().includes(todoSearch.toLowerCase()))
+  .sort((a,b)=>(a.done-b.done)||((a.date+a.time)<(b.date+b.time)?-1:1));
+ const pending=list.filter(t=>!t.done),done=list.filter(t=>t.done);
+ return backHead("To-Do")+
+ `<p class="muted">Reminders also appear in your To-Do list. Reminders for tasks with a due time.</p>
+ <input placeholder="Search tasks" value="${esc(todoSearch)}" oninput="todoSearch=this.value;render();const i=document.querySelector('input');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+ <div style="height:12px"></div><h2>Pending Reminders (${pending.length})</h2>
+ ${pending.length?pending.map(taskCard).join(""):emptyState("No pending reminders")}
+ <h2>Completed Reminders (${done.length})</h2>
+ ${done.length?done.map(taskCard).join(""):emptyState("No completed reminders")}
+ <p><button onclick="taskForm()">New Reminder</button></p>`;
+}
+
+/* ---------- NOTES / ALBUMS ---------- */
+let noteSearch="",noteCat="All Categories";
+function scrNotes(){
+ const cats=["All Categories",...new Set(state.notes.map(n=>n.category||"Notes"))];
+ const list=state.notes.filter(n=>(noteCat==="All Categories"||n.category===noteCat)&&
+  (!noteSearch||(n.title+n.body).toLowerCase().includes(noteSearch.toLowerCase())));
+ return backHead("Notes")+
+ `<input placeholder="Search notes or categories" value="${esc(noteSearch)}" oninput="noteSearch=this.value;render();const i=document.querySelector('input');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+ <div class="chiprow">${cats.map(c=>`<button class="chip ${noteCat===c?"on":""}" onclick="noteCat='${esc(c).replace(/'/g,"\\'")}';render()">${esc(c)}</button>`).join("")}</div>
+ ${list.length?list.map(n=>`<div class="notecard" onclick="noteForm(state.notes.find(x=>x.id==='${n.id}'))">
+  <div class="muted small">${esc(n.category||"Notes")}</div><h3 style="margin:6px 0">${esc(n.title)}</h3><div>${esc(n.body)}</div></div>`).join("")
+ :emptyState(noteSearch?"Nothing matches":"No notes yet")}
+ <div class="card"><div class="row"><h2 class="grow">Album</h2><button class="secondary small" onclick="albumForm()">Create Album</button></div>
+ <p class="muted">Create an album for notes, formulas or screenshots. Add photos of notes, formulas or question papers.</p>
+ ${state.albums.length?state.albums.map(al=>{const ph=state.photos.filter(p=>p.albumId===al.id);
+  return `<h3>${esc(al.name)} (${ph.length})</h3>
+  ${ph.length?ph.map(p=>`<div><img class="photo" src="${p.dataUrl}" alt="">
+   <button class="del" onclick="delPhoto('${p.id}')">Remove photo</button></div>`).join(""):emptyState("No photos yet")}
+  <div class="row"><label class="grow" style="margin:0"><span class="badge" style="display:block;text-align:center;padding:11px;cursor:pointer">Choose from gallery / Take a photo</span>
+  <input type="file" accept="image/*" hidden onchange="addPhoto(event,'${al.id}')"></label>
+  <button class="secondary small" onclick="renameAlbum('${al.id}')">Rename album</button>
+  <button class="secondary small" onclick="delAlbum('${al.id}')">Delete album</button></div>`}).join("")
+ :emptyState("No albums")}</div>`;
+}
+function albumForm(){openForm("Create Album",[{k:"name",label:"Album"}],v=>{if(!v.name.trim())return false;
+ state.albums.push({id:uid(),name:v.name.trim()});save();render()},"Create")}
+function renameAlbum(id){const al=state.albums.find(a=>a.id===id);
+ openForm("Rename album",[{k:"name",label:"Album",value:al.name}],v=>{al.name=v.name.trim()||al.name;save();render()})}
+function delAlbum(id){confirmBox("Delete album?","",()=>{state.albums=state.albums.filter(a=>a.id!==id);
+ state.photos=state.photos.filter(p=>p.albumId!==id);save();render();toast("Album deleted")})}
+function addPhoto(ev,albumId){const f=ev.target.files[0];if(!f)return;
+ const img=new Image();img.onload=()=>{const c=document.createElement("canvas");
+  const scale=Math.min(1,900/img.width);c.width=img.width*scale;c.height=img.height*scale;
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  state.photos.push({id:uid(),albumId,dataUrl:c.toDataURL("image/jpeg",.75),ts:Date.now()});save();render()};
+ img.onerror=()=>toast("Could not load that photo");img.src=URL.createObjectURL(f)}
+function delPhoto(id){confirmBox("Delete this photo?","",()=>{state.photos=state.photos.filter(p=>p.id!==id);save();render()})}
+
+/* ---------- ANALYTICS ---------- */
+function scrAnalytics(){
+ const total=state.focusLog.reduce((s,f)=>s+f.minutes,0);
+ const days=[...new Set(state.focusLog.map(f=>f.date))];
+ const last7=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return{ds:todayStr(d),m:studyOn(todayStr(d)),lbl:DAYS[d.getDay()].slice(0,3)}});
+ const max7=Math.max(1,...last7.map(x=>x.m));
+ const month=todayStr().slice(0,7);
+ const monthMin=state.focusLog.filter(f=>f.date.startsWith(month)).reduce((s,f)=>s+f.minutes,0);
+ const bySubject={};state.focusLog.forEach(f=>{bySubject[f.label||"Focus"]=(bySubject[f.label||"Focus"]||0)+f.minutes});
+ const byMode={};state.focusLog.forEach(f=>{byMode[f.mode||"Pomodoro"]=(byMode[f.mode||"Pomodoro"]||0)+f.minutes});
+ const goalDays=days.filter(ds=>studyOn(ds)>=state.profile.dailyGoalMin).length;
+ return backHead("Analytics")+
+ (state.focusLog.length?"":`<p class="muted">Start the timer to see your analytics.</p>`)+
+ `<div class="grid">
+ <div class="card"><div class="muted">Daily study time</div><div class="big">${fmtMin(studyOn(todayStr()))}</div><div class="muted">Goal today ${fmtMin(state.profile.dailyGoalMin)}</div></div>
+ <div class="card"><div class="muted">This month</div><div class="big">${fmtMin(monthMin)}</div><div class="muted">${monthMin?"":"No study time this month"}</div></div>
+ <div class="card"><div class="muted">Total hours studied</div><div class="big">${fmtMin(total)}</div><div class="muted">Total study days ${days.length}</div></div>
+ <div class="card"><div class="muted">Avg / active day</div><div class="big">${days.length?fmtMin(total/days.length):"0m"}</div><div class="muted">Average daily study time</div></div>
+ <div class="card"><div class="muted">Study streak (current)</div><div class="big">${streak()} days</div><div class="muted">Best streak ${bestStreak()} · ${streak()?"Keep the streak going.":"No active streak"}</div></div>
+ <div class="card"><div class="muted">Consistency rate</div><div class="big">${days.length?Math.round(goalDays/days.length*100):0}%</div><div class="muted">Goal days ${goalDays}/${days.length}</div></div></div>
+ <div class="card"><h2>Weekly Progress</h2>
+ <div class="bar">${last7.map(x=>`<div style="height:${Math.max(3,x.m/max7*100)}%" title="${fmtMin(x.m)}"></div>`).join("")}</div>
+ <div class="barlbl">${last7.map(x=>`<span>${x.lbl}<br>${fmtMin(x.m)}</span>`).join("")}</div>
+ <div class="muted" style="margin-top:8px">Weekly total ${fmtMin(last7.reduce((s,x)=>s+x.m,0))} · Daily Progress</div></div>
+ <div class="card"><h2>Study Distribution</h2><h3>By subject</h3>
+ ${Object.keys(bySubject).length?Object.entries(bySubject).sort((a,b)=>b[1]-a[1]).map(([k,v])=>
+  `<div class="item"><span class="grow">${esc(k)}</span><b>${fmtMin(v)}</b></div>
+   <div class="progress"><i style="width:${total?v/total*100:0}%"></i></div>`).join(""):emptyState("No subject data this month")}
+ <h3>By mode</h3>
+ ${Object.entries(byMode).map(([k,v])=>`<div class="item"><span class="grow">${esc(k)}</span><b>${fmtMin(v)}</b></div>`).join("")||emptyState("No study history")}</div>
+ <div class="card"><h2>Insights</h2><p class="muted">Syllabus Completion ${syllabusPct()}% ·
+ ${state.subjects.filter(s=>s.weak).length?"Weak subject: "+esc(state.subjects.filter(s=>s.weak).map(s=>s.name).join(", ")):"No weak subject marked"} ·
+ Tests logged ${state.results.length}</p>
+ <button class="secondary small" onclick="go('achievements')">Achievements</button>
+ <button class="secondary small" onclick="go('results')">Reports</button></div>`;
+}
+
+/* ---------- ACHIEVEMENTS ---------- */
+function badges(){
+ const r=state.math.rounds,workouts=new Set(r.map(x=>x.workout));
+ return [
+  ["Sprout","Finish your first round",r.length>=1],
+  ["Rocket","Finish 10 rounds",r.length>=10],
+  ["Unstoppable","Finish 50 rounds",r.length>=50],
+  ["Flawless","Finish a round on Expert without skipping",r.some(x=>x.level==="Expert"&&x.skips===0&&x.right===x.total)],
+  ["All-rounder","Play all 7 workouts",workouts.size>=7],
+  ["Trickster","Practise 5 different mental math tricks",state.math.tricksPractised.length>=5],
+  ["Grid solver","Solve a Math Grid",state.math.gridsSolved>=1],
+  ["Grid master","Solve an Expert Math Grid",state.math.expertGridsSolved>=1],
+  ["First workout","Finish a workout",r.length>=1],
+  ["Lightning","Finish a round in under 60 seconds",r.some(x=>x.seconds<60&&x.total>=10)],
+  ["On Fire","3 day streak",streak()>=3||bestStreak()>=3],
+  ["One week strong","7 day streak",bestStreak()>=7],
+  ["Dedicated","Total study days 30",new Set(state.focusLog.map(f=>f.date)).size>=30],
+  ["Thousand club","1000 minutes studied",state.focusLog.reduce((s,f)=>s+f.minutes,0)>=1000],
+  ["Face-off","Finish a 2-player duel",state.math.duels>=1]
+ ];
+}
+let knownBadges=null;
+function checkBadges(){const now=badges().filter(b=>b[2]).map(b=>b[0]);
+ if(knownBadges)now.filter(n=>!knownBadges.includes(n)).forEach(n=>toast("New badge! "+n));
+ knownBadges=now}
+function scrAchievements(){
+ const list=badges();
+ return backHead("Achievements")+
+ `<div class="card"><h2>Milestones</h2><div class="muted">${list.filter(b=>b[2]).length}/${list.length} unlocked</div>
+ <div class="progress"><i style="width:${list.filter(b=>b[2]).length/list.length*100}%"></i></div></div>`+
+ list.map(([name,crit,ok])=>`<div class="taskcard" style="opacity:${ok?1:.55}">
+ <span style="font-size:28px">${ok?"🏆":"🔒"}</span><div class="grow"><b>${esc(name)}</b>
+ <div class="muted">${esc(crit)}</div></div><span class="badge ${ok?"lime":""}">${ok?"Done":"Pending"}</span></div>`).join("");
+}
+
+/* ---------- MATH / GAMES ---------- */
+const WORKOUTS=["Addition","Subtraction","Multiplication","Division","Percentages","Squares","Mixed"];
+const LEVELS=["Easy","Medium","Hard","Expert"];
+let mathTab="Workouts",round=null,grid=null,duel=null,tableN=7,tableHide=true;
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function genQ(op,level){
+ const m={Easy:1,Medium:2,Hard:3,Expert:4}[level]||1;
+ if(op==="Mixed")op=WORKOUTS[rnd(0,5)];
+ let a,b,ans,text;
+ if(op==="Addition"){a=rnd(2,20*m*m);b=rnd(2,20*m*m);ans=a+b;text=a+" + "+b}
+ else if(op==="Subtraction"){a=rnd(5,30*m*m);b=rnd(2,a);ans=a-b;text=a+" − "+b}
+ else if(op==="Multiplication"){a=rnd(2,9*m+3);b=rnd(2,9+m*3);ans=a*b;text=a+" × "+b}
+ else if(op==="Division"){b=rnd(2,9+m*3);ans=rnd(2,12*m);a=b*ans;text=a+" ÷ "+b}
+ else if(op==="Percentages"){const p=[10,20,25,50,75,5,15,30,40,60][rnd(0,9)];a=rnd(2,20*m)*20;ans=a*p/100;text=p+"% of "+a}
+ else{ a=rnd(3,12+m*6);ans=a*a;text=a+"²" }
+ return{text,ans,op};
+}
+function scrMath(){
+ const tabs=["Workouts","Daily Practice","Mental math tricks","Multiplication Tables","Math Grid","Duel","Math stats"];
+ let body="";
+ if(round)body=roundHtml();
+ else if(mathTab==="Workouts")body=`
+  <div class="grid">${WORKOUTS.map(w=>`<button class="secondary" style="padding:20px 8px" onclick="startRoundForm('${w}')">${w}</button>`).join("")}
+  <button class="secondary" style="padding:20px 8px" onclick="customWorkoutForm()">Custom Workout</button></div>
+  <h3>Custom workouts</h3>${state.math.custom.length?state.math.custom.map(c=>`<div class="item">
+   <div class="grow"><b>${esc(c.name)}</b><div class="muted small">${esc(c.ops.join(", "))} · ${esc(c.level)} · ${c.length} questions</div></div>
+   <button class="small" onclick="beginRound('${esc(c.name)}','${c.level}',${c.length},${JSON.stringify(c.ops).replace(/"/g,"&quot;")})">Start Round</button>
+   <button class="del" onclick="state.math.custom=state.math.custom.filter(x=>x.id!=='${c.id}');save();render()">✕</button></div>`).join("")
+  :emptyState("No rounds yet")}
+  <p><button class="secondary" onclick="customWorkoutForm()">New workout</button></p>`;
+ else if(mathTab==="Daily Practice")body=`<div class="card" style="text-align:center">
+  <h2>Daily Practice</h2><p class="muted">A fresh set of 10 every day. 5 minutes.</p>
+  <button onclick="beginRound('Daily Practice','Medium',10,['Mixed'])">Do a Daily Practice</button></div>`;
+ else if(mathTab==="Mental math tricks")body=TRICKS.map(([name,how])=>`<div class="card">
+  <div class="row"><b class="grow">${esc(name)}</b>
+  <span class="badge ${state.math.tricksPractised.includes(name)?"lime":""}">${state.math.tricksPractised.includes(name)?"Done":"Pending"}</span></div>
+  <p class="muted">${esc(how)}</p>
+  <button class="secondary small" onclick="practiseTrick('${esc(name).replace(/'/g,"\\'")}')">Practice</button></div>`).join("");
+ else if(mathTab==="Multiplication Tables")body=`<div class="card">
+  <div class="row"><label class="grow" style="margin:0">Table</label>
+  <input type="number" value="${tableN}" min="2" max="99" style="width:90px" onchange="tableN=Math.max(2,+this.value||7);render()">
+  <button class="secondary small" onclick="tableHide=!tableHide;render()">${tableHide?"Show answers":"Hide answers (tap a row to check)"}</button></div>
+  <p class="muted">Tip: say each line out loud twice, then hide the answers and test yourself.</p>
+  ${[...Array(20)].map((_,i)=>`<div class="item" onclick="this.querySelector('b').style.visibility='visible'">
+   <span class="grow">${tableN} × ${i+1} =</span><b style="visibility:${tableHide?"hidden":"visible"}">${tableN*(i+1)}</b></div>`).join("")}
+  <p class="muted">Tables: all for this level · Teens tables · Times Tables</p></div>`;
+ else if(mathTab==="Math Grid")body=gridHtml();
+ else if(mathTab==="Duel")body=duelHtml();
+ else body=mathStatsHtml();
+ return backHead("Math")+
+ `<div class="chiprow">${tabs.map(t=>`<button class="chip ${mathTab===t?"on":""}" onclick="mathTab='${t}';round=null;render()">${t}</button>`).join("")}</div>`+body;
+}
+const TRICKS=[
+["Make a ten","Move a little from one number to the other so one of them becomes a round ten."],
+["Round and fix","Add a round number, then take back the extra."],
+["Add a number ending in 8 or 9","Add a number ending in 8 or 9 by adding the next ten, then taking back the extra."],
+["Subtract by adding up","Count up from the smaller number to the bigger one, in easy jumps."],
+["Split it","Break one number into parts that are easy to multiply."],
+["Double and halve","Double one number, halve the other — the answer stays the same."],
+["Times 5","Multiply by 10, then halve."],
+["Times 9","Multiply by 10, then take one lot away. Nines on your fingers."],
+["Times 11 (two digits)","Write the digits apart and put their sum in the middle."],
+["Times 25","Multiply by 100, then divide by 4 (halve twice)."],
+["Squares ending in 5","Put 25 after it: 35² — 3×4=12, write 25 after it: 1225."],
+["Square near 50","Use a neighbour: 48² = (50−2)² = 2500 − 200 + 4."],
+["Square from a neighbour","Go from a fact you know: 21² = 20² + 20 + 21."],
+["Know the squares","Find the two round squares around it. Cubes to learn too."],
+["Powers of 2","Each one doubles the last: 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024. What a power means."],
+["Flip the percentage","8% of 50 = 50% of 8. Fraction of a number: divide by the bottom, then multiply by the top."],
+["Same difference","Move both numbers by the same amount to make subtraction easy."],
+["Estimate, then check","Round first, estimate, then check. Last digit clue."],
+["Left to right","Add big parts first, left to right. Say it in your head. Walk me through it."]];
+function practiseTrick(name){if(!state.math.tricksPractised.includes(name))state.math.tricksPractised.push(name);
+ save();render();toast("Mental Math Trick practised");checkBadges()}
+function startRoundForm(workout){
+ openForm(workout,[{k:"level",label:"Level",type:"select",options:LEVELS,value:"Medium"},
+ {k:"length",label:"Length (questions)",type:"select",options:[10,20,30,50],value:10}],
+ v=>beginRound(workout,v.level,+v.length,[workout]),"Start Round");
+}
+function customWorkoutForm(){
+ openForm("Custom Workout",[
+  {k:"name",label:"My workout",value:"My workout"},
+  ...WORKOUTS.slice(0,6).map(w=>({k:"op_"+w,label:w,type:"checkbox",value:w==="Addition"})),
+  {k:"level",label:"Level",type:"select",options:LEVELS,value:"Medium"},
+  {k:"length",label:"Length (questions)",type:"select",options:[10,20,30,50],value:10}
+ ],v=>{const ops=WORKOUTS.slice(0,6).filter(w=>v["op_"+w]);
+  if(!ops.length){toast("Pick at least one operation");return false}
+  state.math.custom.push({id:uid(),name:v.name.trim()||"My workout",ops,level:v.level,length:+v.length});
+  save();render();toast("Mix the operations you want, pick a level and length, and save it.")},"Save");
+}
+function beginRound(workout,level,length,ops){
+ round={workout,level,length,ops,i:0,right:0,skips:0,start:Date.now(),q:genQ(ops[rnd(0,ops.length-1)],level),feedback:""};
+ render();
+}
+function roundHtml(){
+ if(round.i>=round.length){
+  const secs=Math.round((Date.now()-round.start)/1000);
+  return `<div class="card" style="text-align:center"><h2>Round complete!</h2>
+  <div class="big">${round.right}/${round.length}</div>
+  <p class="muted">Accuracy ${Math.round(round.right/round.length*100)}% · Solved in ${secs}s · Slips / skipped ${round.skips}</p>
+  <div class="row" style="justify-content:center"><button onclick="beginRound('${esc(round.workout)}','${round.level}',${round.length},${JSON.stringify(round.ops).replace(/"/g,"&quot;")})">Play again</button>
+  <button class="secondary" onclick="round=null;render()">Close</button></div></div>`;
+ }
+ return `<div class="card" style="text-align:center">
+ <div class="muted">${esc(round.workout)} · ${esc(round.level)} · Question ${round.i+1}/${round.length} · Answers right ${round.right}</div>
+ <div class="timerbig">${esc(round.q.text)} = ?</div>
+ ${round.feedback?`<p>${esc(round.feedback)}</p>`:""}
+ <input id="ans" type="number" inputmode="numeric" placeholder="Answer" style="text-align:center;font-size:22px"
+  onkeydown="if(event.key==='Enter')answerRound()">
+ <div class="row" style="justify-content:center;margin-top:14px">
+ <button style="min-width:130px" onclick="answerRound()">Check answer</button>
+ <button class="secondary" onclick="skipRound()">Skip</button>
+ <button class="secondary" onclick="confirmBox('Quit this round?','Your progress in this round will not be saved.',()=>{round=null;render()},'Quit')">Quit</button></div></div>`;
+}
+function nextQ(){round.i++;round.q=genQ(round.ops[rnd(0,round.ops.length-1)],round.level);
+ if(round.i>=round.length)saveRound();render();
+ const el=$("ans");if(el)el.focus()}
+function answerRound(){const v=parseFloat($("ans").value);if(isNaN(v))return;
+ if(v===round.q.ans){round.right++;round.feedback="Correct answer ✓"}else round.feedback="Correct answer: "+round.q.ans;
+ nextQ()}
+function skipRound(){round.skips++;round.feedback="Skipped — answer was "+round.q.ans;nextQ()}
+function saveRound(){const secs=Math.round((Date.now()-round.start)/1000);
+ const prevBest=Math.max(0,...state.math.rounds.filter(r=>r.workout===round.workout).map(r=>r.right));
+ state.math.rounds.unshift({id:uid(),workout:round.workout,level:round.level,total:round.length,
+  right:round.right,skips:round.skips,seconds:secs,ts:Date.now()});
+ save();if(round.right>prevBest&&prevBest>0)toast("New high score!");checkBadges()}
+function mathStatsHtml(){
+ const r=state.math.rounds;
+ if(!r.length)return emptyState("No rounds yet")+`<p class="muted" style="text-align:center">Finish a workout and your speed, accuracy and best times show up here.</p>`;
+ const top=[...r].sort((a,b)=>b.right/b.total-a.right/a.total||a.seconds-b.seconds).slice(0,3);
+ const bestTimes={};r.filter(x=>x.skips===0).forEach(x=>{const k=x.workout+" · "+x.level+" · "+x.total;
+  if(!bestTimes[k]||x.seconds<bestTimes[k])bestTimes[k]=x.seconds});
+ return `<div class="card"><h2>Math stats</h2>
+ <div class="grid"><div><div class="muted">Rounds</div><div class="big">${r.length}</div></div>
+ <div><div class="muted">Accuracy</div><div class="big">${Math.round(r.reduce((s,x)=>s+x.right,0)/Math.max(1,r.reduce((s,x)=>s+x.total,0))*100)}%</div></div></div>
+ <h3>Top 3 high scores</h3>${top.map(x=>`<div class="item"><b class="grow">${esc(x.workout)} · ${esc(x.level)}</b>
+ <span>${x.right}/${x.total} · ${x.seconds}s</span></div>`).join("")}
+ <h3>Best times</h3><p class="muted">Fastest clean round per workout, level and length (kept on this device)</p>
+ ${Object.entries(bestTimes).map(([k,v])=>`<div class="item"><span class="grow">${esc(k)}</span><b>${v}s</b></div>`).join("")||emptyState("Finish a round without skipping to set one.")}
+ <h3>Recent rounds</h3>${r.slice(0,15).map(x=>`<div class="item"><div class="grow"><b>${esc(x.workout)}</b>
+ <div class="muted small">${esc(x.level)} · ${new Date(x.ts).toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</div></div>
+ <span>${x.right}/${x.total} · ${x.seconds}s</span></div>`).join("")}
+ <p><button class="secondary small" onclick="confirmBox('Clear all Math history?','High scores, streak and charts start over.',()=>{state.math.rounds=[];save();render()},'Clear history')">Clear history</button></p></div>`;
+}
+/* Math Grid: magic-square fill */
+function newGrid(level){
+ const n=level==="Expert"?4:3;
+ const sol=n===3?[8,1,6,3,5,7,4,9,2]:[16,2,3,13,5,11,10,8,9,7,6,12,4,14,15,1];
+ const given=sol.map(()=>Math.random()<(level==="Expert"?.35:.45));
+ if(given.every(Boolean))given[0]=false;
+ grid={level,n,sol,cells:sol.map((v,i)=>given[i]?v:null),given,sel:null,target:n===3?15:34};
+ render();
+}
+function gridHtml(){
+ if(!grid)return `<div class="card" style="text-align:center"><h2>Math Grid</h2>
+ <p class="muted">Tap a cell, then a number. Every row, column and diagonal must add up to the same total.</p>
+ <div class="row" style="justify-content:center"><button onclick="newGrid('Easy')">New puzzle</button>
+ <button class="secondary" onclick="newGrid('Expert')">Expert</button></div>
+ <p class="muted">Day Grid · Solved: ${state.math.gridsSolved}</p></div>`;
+ const n=grid.n;
+ return `<div class="card" style="text-align:center"><h2>Math Grid · ${grid.level}</h2>
+ <p class="muted">Tap a cell, then a number. Target total: ${grid.target}</p>
+ <div class="gridboard" style="grid-template-columns:repeat(${n},1fr)">
+ ${grid.cells.map((v,i)=>`<button class="${grid.given[i]?"given":""} ${grid.sel===i?"sel":""}"
+  onclick="if(!grid.given[${i}]){grid.sel=${i};render()}">${v??""}</button>`).join("")}</div>
+ <div class="numpad">${[...Array(n*n)].map((_,i)=>`<button class="secondary" onclick="gridPut(${i+1})">${i+1}</button>`).join("")}
+ <button class="secondary" onclick="gridPut(null)">⌫</button></div>
+ <p><button onclick="gridCheck()">Check answer</button>
+ <button class="secondary" onclick="newGrid('${grid.level}')">Next puzzle</button></p></div>`;
+}
+function gridPut(v){if(grid.sel===null){toast("Tap a cell, then a number");return}
+ grid.cells[grid.sel]=v;render()}
+function gridCheck(){
+ if(grid.cells.some(v=>v===null)){toast("No grids solved on this level yet.");return}
+ const ok=grid.cells.every((v,i)=>v===grid.sol[i]);
+ if(ok){state.math.gridsSolved++;if(grid.level==="Expert")state.math.expertGridsSolved++;
+  save();toast("Grid solver — solved!");checkBadges();grid=null;render()}
+ else toast("Not yet — every row, column and diagonal must total "+grid.target);
+}
+/* Duel */
+function duelHtml(){
+ if(!duel)return `<div class="card" style="text-align:center"><h2>Duel</h2>
+ <p class="muted">Face to face, one phone. Take turns answering. First to 5 wins.</p>
+ <button onclick="duel={scores:[0,0],turn:0,q:genQ('Mixed','Medium'),target:5,feedback:''};render()">Start duel</button></div>`;
+ if(duel.scores[0]>=duel.target||duel.scores[1]>=duel.target)
+  return `<div class="card" style="text-align:center"><h2>Player ${duel.scores[0]>duel.scores[1]?1:2} wins!</h2>
+  <div class="big">${duel.scores[0]} – ${duel.scores[1]}</div>
+  <div class="row" style="justify-content:center"><button onclick="duel=null;render()">Rematch</button>
+  <button class="secondary" onclick="duel=null;render()">End duel</button></div></div>`;
+ return `<div class="card" style="text-align:center"><h2>Face-off</h2>
+ <div class="row" style="justify-content:center"><span class="badge ${duel.turn===0?"lime":""}">Player 1 · ${duel.scores[0]}</span>
+ <span class="badge ${duel.turn===1?"lime":""}">Player 2 · ${duel.scores[1]}</span></div>
+ <p class="muted">Player ${duel.turn+1} — First to ${duel.target}</p>
+ <div class="timerbig">${esc(duel.q.text)} = ?</div>
+ ${duel.feedback?`<p>${esc(duel.feedback)}</p>`:""}
+ <input id="duelAns" type="number" inputmode="numeric" placeholder="Answer" style="text-align:center;font-size:22px"
+  onkeydown="if(event.key==='Enter')duelAnswer()">
+ <p><button style="min-width:130px" onclick="duelAnswer()">Check answer</button>
+ <button class="secondary" onclick="duel=null;render()">End duel</button></p></div>`;
+}
+function duelAnswer(){const v=parseFloat($("duelAns").value);if(isNaN(v))return;
+ if(v===duel.q.ans){duel.scores[duel.turn]++;duel.feedback="Correct answer ✓"}
+ else duel.feedback="Correct answer: "+duel.q.ans;
+ if(duel.scores[duel.turn]>=duel.target){state.math.duels++;save();checkBadges()}
+ duel.turn=1-duel.turn;duel.q=genQ("Mixed","Medium");render()}
+
+/* ---------- MORE ---------- */
+function scrMore(){
+ const items=[["timetable","▦","Timetable"],["todo","☑","To-Do"],["notes","▤","Notes"],
+ ["flashcards","🃏","Flashcards"],["math","∑","Math"],["exams","◎","Exams"],
+ ["results","🏁","Results"],["accounts","₹","Accounts"],["attendance","🗓","Attendance"],
+ ["analytics","📈","Analytics"],["achievements","🏆","Achievements"],["revision","↻","Revision"],
+ ["settings","⚙","Settings"]];
+ return head("More","Learn · Practice · Games")+
+ `<div class="moregrid">${items.map(([s,icon,l])=>`<button onclick="go('${s}')"><span>${icon}</span>${l}</button>`).join("")}</div>
+ <div class="card" style="text-align:center;margin-top:16px"><img src="assets/logo.png" width="72" height="72" style="border-radius:16px" alt="APEX logo">
+ <h2 style="letter-spacing:.18em;margin-top:10px">APEX</h2><div class="muted">Plan it. Focus. Crack it.</div></div>`;
+}
+
+/* ---------- SETTINGS ---------- */
+function switchRow(label,sub,key){
+ return `<div class="item"><div class="grow"><b>${esc(label)}</b>${sub?`<div class="muted small">${esc(sub)}</div>`:""}</div>
+ <span class="switch"><input type="checkbox" ${state.settings[key]?"checked":""} onchange="state.settings.${key}=this.checked;save();render()"><i></i></span></div>`;
+}
+function scrSettings(){
+ const s=state.settings;
+ return backHead("Settings")+
+ `<div class="card"><div class="row"><img class="avatar" src="assets/profile.png" alt="">
+ <div class="grow"><b style="font-size:18px">${esc(state.profile.name||"Your Name")}</b>
+ <div class="muted">${esc(state.profile.institute||"")}${state.profile.classProgram?" · "+esc(state.profile.classProgram):""}</div>
+ <div class="muted small">Daily goal ${fmtMin(state.profile.dailyGoalMin)}${state.profile.targetExam?" · Target exam "+esc(state.profile.targetExam):""}</div></div></div>
+ <p><button class="secondary small" onclick="editProfile()">Edit Profile</button>
+ <button class="secondary small" onclick="editProfile()">Edit goals</button></p></div>
+ <div class="card"><h2>Appearance</h2><div class="muted">Theme</div>
+ <div class="chiprow">${[["system","System"],["light","Light"],["dark","Dark"]].map(([v,l])=>
+  `<button class="chip ${s.theme===v?"on":""}" onclick="state.settings.theme='${v}';save();render()">${l}</button>`).join("")}</div>
+ <p class="muted">System follows your phone's light / dark setting.</p></div>
+ <div class="card"><h2>Notifications</h2>
+ <p class="muted">${"Notification"in window?(Notification.permission==="granted"?"Notifications: On":Notification.permission==="denied"?"Notifications are blocked":"Turn on notifications"):"Notifications unavailable"}</p>
+ <div class="row"><button class="secondary small" onclick="askNotifications()">Turn on notifications</button>
+ <button class="secondary small" onclick="testNotification()">Send test notification</button></div>
+ ${switchRow("Study plan notifications","Heads-up before a session and when it starts","notifPlan")}
+ ${switchRow("Task reminders","Reminders for tasks with a due time","notifTasks")}
+ ${switchRow("Break reminders","When a session ends: break time and the next session","notifBreak")}
+ ${switchRow("Morning summary","Morning summary of today's plan and the daily study reminder","morningSummary")}
+ <label>Morning summary time (Today's plan at 6:30 AM)</label>
+ <input type="time" value="${s.morningTime}" onchange="state.settings.morningTime=this.value;save()">
+ ${switchRow("Daily study reminder","Every day at","dailyReminder")}
+ <label>Daily study reminder time</label>
+ <input type="time" value="${s.dailyReminderTime}" onchange="state.settings.dailyReminderTime=this.value;save()">
+ <p class="muted small">Web note: alarms/reminders use the browser Notification API and fire while APEX is open (installed PWA running). Android exact alarms cannot run from a web page when it is fully closed.</p></div>
+ <div class="card"><h2>Pomodoro Settings</h2>
+ <p class="muted">Focus ${s.pomo.focus}m · Short break ${s.pomo.short}m · Long break ${s.pomo.long}m · Long break after ${s.pomo.longAfter}</p>
+ <button class="secondary small" onclick="pomoSettings()">Pomodoro settings</button></div>
+ <div class="card"><h2>APEX Account</h2>
+ <p class="muted">${user?"Logged in as "+esc(user.email):"Sync across devices. Until then everything is saved on this device."}</p>
+ ${user?`<div class="row"><button class="grow" onclick="syncNow(true)">Sync now</button>
+   <button class="secondary grow" onclick="logout()">Log out</button></div>`
+ :`<label>Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+   <label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+   <div class="row" style="margin-top:14px"><button class="grow" onclick="login()">Log in</button>
+   <button class="secondary grow" onclick="signup()">Create account</button></div>
+   <p class="muted small">New here? Create account · Already have an account? Log in ·
+   <a href="#" onclick="forgotPassword();return false" style="color:var(--lime)">Forgot password?</a></p>`}
+ ${switchRow("Auto-sync","Changes from your other devices appear in seconds","autoSync")}
+ <p class="muted">${esc(syncDetail||(user?"Live sync":"Not synced yet"))}</p></div>
+ <div class="card"><h2>Backup</h2>
+ <div class="row"><button class="secondary grow" onclick="exportData()">Export Data</button>
+ <label class="grow" style="margin:0"><span class="badge" style="display:block;text-align:center;padding:12px;cursor:pointer">Import Data</span>
+ <input type="file" accept="application/json" hidden onchange="importData(event)"></label></div>
+ <div class="row" style="margin-top:10px"><button class="secondary grow" onclick="copyBackup()">Copy backup to clipboard</button>
+ <button class="secondary grow" onclick="importClipboard()">Import from clipboard</button></div>
+ <p class="muted small">Save a backup file (JSON) · Restore from a backup file</p></div>
+ <div class="card"><div class="row"><h2 class="grow">Recycle Bin</h2>
+ ${state.recycle.length?`<button class="secondary small" onclick="emptyBin()">Empty recycle bin?</button>`:""}</div>
+ <p class="muted">Deleted subjects and exams appear here. Restore or permanently delete.</p>
+ ${state.recycle.length?state.recycle.map(r=>`<div class="item"><div class="grow"><b>${esc(r.label)}</b>
+  <div class="muted small">${esc(r.kind)} · ${new Date(r.ts).toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</div></div>
+  <button class="secondary small" onclick="restoreBin('${r.id}')">Restore</button>
+  <button class="del" onclick="deleteBin('${r.id}')">Delete forever</button></div>`).join("")
+ :emptyState("Recycle bin is empty")}</div>
+ <div class="card" style="text-align:center"><img src="assets/logo.png" width="84" height="84" style="border-radius:18px" alt="APEX logo">
+ <h2 style="letter-spacing:.18em;margin-top:10px">APEX 2.8.0</h2>
+ <div class="muted">Plan it. Focus. Crack it.</div>
+ <p class="muted">About<br>Developed by <b style="color:var(--text)">Apurba Laskar</b></p></div>`;
+}
+function restoreBin(id){const r=state.recycle.find(x=>x.id===id);
+ if(r.kind==="subject")state.subjects.push(r.data);
+ if(r.kind==="exam")state.exams.push(r.data);
+ state.recycle=state.recycle.filter(x=>x.id!==id);save();render();toast("Restored")}
+function deleteBin(id){confirmBox("Delete forever?","This cannot be undone.",()=>{
+ state.recycle=state.recycle.filter(x=>x.id!==id);save();render()})}
+function emptyBin(){confirmBox("Empty recycle bin?","Everything here will be deleted permanently.",()=>{
+ state.recycle=[];save();render()},"Empty recycle bin?")}
 function exportData(){
-  const blob=new Blob([JSON.stringify({app:"APEX",exportedAt:new Date().toISOString(),updatedAt,data:state},null,2)],{type:"application/json"});
-  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="apex-backup.json"; a.click(); URL.revokeObjectURL(a.href);
+ const blob=new Blob([JSON.stringify({app:"APEX",version:"2.8.0",exportedAt:new Date().toISOString(),updatedAt,data:state},null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="apex-backup.json";a.click();
+ URL.revokeObjectURL(a.href);toast("Backup saved: apex-backup.json");
 }
-function importData(ev){ const f=ev.target.files[0]; if(!f)return;
-  f.text().then(t=>{ try{ const j=JSON.parse(t); const d=j.data||j;
-    if(!d || !Array.isArray(d.subjects)) throw new Error("bad file");
-    state=Object.assign(defaultState(),d); save(); render(); toast("Backup imported"); }
-    catch(e){ toast("That file is not a valid APEX backup"); } });
-  ev.target.value=""; }
-function resetAll(){ if(!confirm("Delete ALL APEX data on this device?"))return; state=defaultState(); save(); render(); toast("Data reset"); }
+function applyBackup(text){
+ try{const j=JSON.parse(text);const d=j.data||j;
+  if(!d||typeof d!=="object"||!Array.isArray(d.subjects))throw new Error("bad");
+  confirmBox("Restore this backup?","",()=>{state=normalize(d);save();render();toast("Restored")},"Restore");
+ }catch(e){toast(text.trim().startsWith("{")?"This is not an APEX backup file.":"This file is not valid JSON.")}
+}
+function importData(ev){const f=ev.target.files[0];if(!f)return;f.text().then(applyBackup);ev.target.value=""}
+async function copyBackup(){try{await navigator.clipboard.writeText(JSON.stringify({app:"APEX",version:"2.8.0",data:state}));
+ toast("Backup copied — paste it into notes / chat to keep it safe")}catch(e){toast("Could not save a file here, so the backup was copied to the clipboard instead.")}}
+async function importClipboard(){try{applyBackup(await navigator.clipboard.readText())}
+ catch(e){toast("Import from clipboard failed")}}
+function askNotifications(){if(!("Notification"in window)){toast("Notifications unavailable");return}
+ Notification.requestPermission().then(p=>{render();toast(p==="granted"?"Notifications: On":"Notifications are blocked")})}
+function testNotification(){if(!("Notification"in window)){toast("Notifications unavailable");return}
+ if(Notification.permission!=="granted"){askNotifications();return}
+ notify("APEX","Notifications work. Plan a session to get study reminders.");toast("Test sent")}
 
-/* ---------- Auth & sync ---------- */
-function setSync(text,cls,detail){ const p=$("syncPill"); p.textContent=text; p.className=cls||""; if(detail!==undefined)$("syncDetail").textContent=detail; }
-function syncError(e){
-  const m=(e&&e.message)||String(e);
-  if(/apex_state|relation|schema cache|does not exist|404/i.test(m)) setSync("Sync setup needed","err","One-time step: run setup.sql in Supabase → SQL Editor, then tap Sync now. Your data is safe on this device meanwhile.");
-  else setSync("Sync failed","err",m);
+/* ---------- Notification scheduler (web equivalent of alarms) ---------- */
+function schedulerTick(){
+ const now=new Date(),hhmm=now.toTimeString().slice(0,5),ds=todayStr();
+ const fired=JSON.parse(localStorage.getItem("apex_fired")||"{}");
+ const fire=(key,title,body)=>{if(fired[key]===ds)return;fired[key]=ds;
+  localStorage.setItem("apex_fired",JSON.stringify(fired));notify(title,body)};
+ if(state.settings.morningSummary&&hhmm===state.settings.morningTime){
+  const slots=state.planSlots.filter(s=>s.date===ds);
+  fire("morning","APEX",slots.length?"Today's sessions at "+slots.map(s=>fmtTime(s.start)+" "+s.title).join(", ")
+   :"No study sessions planned today. Open APEX to plan your day.")}
+ if(state.settings.dailyReminder&&hhmm===state.settings.dailyReminderTime)
+  fire("daily","APEX","Open APEX and start today's plan.");
+ if(state.settings.notifTasks)state.tasks.filter(t=>!t.done&&t.date===ds&&t.time===hhmm)
+  .forEach(t=>fire("task"+t.id,"APEX","Reminder: "+t.title));
+ if(state.settings.notifPlan)state.planSlots.filter(s=>s.date===ds&&s.start===hhmm)
+  .forEach(s=>fire("slot"+s.id,"APEX","APEX reminds you from your Plan and Timetable: "+s.title));
 }
+setInterval(schedulerTick,30000);
+
+/* ---------- Auth & sync (existing Supabase apex_state) ---------- */
+function setSync(text,cls,detail){syncMsg=text;syncCls=cls||"";if(detail!==undefined)syncDetail=detail;
+ const p=$("syncPill");if(p){p.textContent=text;p.className=cls||""}}
+function syncError(e){const m=(e&&e.message)||String(e);
+ if(/apex_state|relation|schema cache|does not exist|404/i.test(m))
+  setSync("Sync setup needed","err","One-time step: run setup.sql in Supabase → SQL Editor, then tap Sync now. Your data is safe on this device meanwhile.");
+ else setSync("Sync failed","err",m)}
 async function pushSync(manual){
-  if(!sb||!user) return;
-  setSync("Syncing…","");
-  const {error}=await sb.from("apex_state").upsert({user_id:user.id,data:state,updated_at:updatedAt},{onConflict:"user_id"});
-  if(error){ syncError(error); if(manual)toast("Sync failed — see Settings"); return; }
-  setSync("Synced ✓","ok","Last synced "+new Date().toLocaleTimeString("en-IN")); if(manual)toast("Synced");
+ if(!sb||!user)return;setSync("Syncing…","");
+ const{error}=await sb.from("apex_state").upsert({user_id:user.id,data:state,updated_at:updatedAt},{onConflict:"user_id"});
+ if(error){syncError(error);if(manual)toast("Sync failed — see Settings");return}
+ setSync("Synced ✓","ok","Synced just now · "+new Date().toLocaleTimeString("en-IN"));if(manual)toast("Synced");
 }
 async function pullSync(){
-  if(!sb||!user) return;
-  setSync("Syncing…","");
-  const {data,error}=await sb.from("apex_state").select("data,updated_at").eq("user_id",user.id).maybeSingle();
-  if(error){ syncError(error); return; }
-  if(!data){ await pushSync(false); return; }
-  if(new Date(data.updated_at) > new Date(updatedAt)){
-    state=Object.assign(defaultState(),data.data); updatedAt=data.updated_at;
-    localStorage.setItem(LS_KEY,JSON.stringify(state)); localStorage.setItem(LS_TS,updatedAt);
-    render(); setSync("Synced ✓","ok","Pulled latest data from your account.");
-  } else if(new Date(updatedAt) > new Date(data.updated_at)){ await pushSync(false); }
-  else setSync("Synced ✓","ok","Already up to date.");
+ if(!sb||!user)return;setSync("Syncing…","");
+ const{data,error}=await sb.from("apex_state").select("data,updated_at").eq("user_id",user.id).maybeSingle();
+ if(error){syncError(error);return}
+ if(!data){await pushSync(false);return}
+ if(new Date(data.updated_at)>new Date(updatedAt)){
+  state=normalize(data.data);updatedAt=data.updated_at;
+  localStorage.setItem(LS_KEY,JSON.stringify(state));localStorage.setItem(LS_TS,updatedAt);
+  render();setSync("Synced ✓","ok","Changes from your other devices appear in seconds");
+ }else if(new Date(updatedAt)>new Date(data.updated_at)){await pushSync(false)}
+ else setSync("Synced ✓","ok","Synced just now");
 }
-function syncNow(manual){ if(!user) return toast("Log in first"); pullSync().then(()=>{ if(manual&&user) pushSync(false); }); }
-async function signup(){ if(!sb) return toast("Internet needed for sign up");
-  const {data,error}=await sb.auth.signUp({email:$("email").value.trim(),password:$("password").value});
-  if(error) return toast(error.message);
-  toast(data.session ? "Account created — logged in" : "Account created. Check email to confirm, then log in."); }
-async function login(){ if(!sb) return toast("Internet needed for login");
-  const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
-  if(error) return toast(error.message); toast("Logged in"); }
-async function logout(){ if(sb) await sb.auth.signOut(); toast("Logged out. Data stays on this device."); }
-function reflectAuth(){
-  const logged=!!user;
-  $("authForm").style.display=logged?"none":"block";
-  $("authActions").style.display=logged?"block":"none";
-  $("authStatus").textContent=logged?("Logged in as "+user.email+". Changes sync automatically."):"Not logged in. The app works fully on this device; log in to sync across phone and computer.";
-  if(!logged) setSync("Local only","","Log in to enable sync.");
-}
+function syncNow(manual){if(!user)return toast("Log in first");pullSync().then(()=>{if(manual&&user)pushSync(false)})}
+async function signup(){if(!sb)return toast("No internet");
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return toast("That email does not look right");
+ if(password.length<6)return toast("At least 6 characters");
+ const{data,error}=await sb.auth.signUp({email,password});
+ if(error)return toast(error.message);
+ toast(data.session?"Create your APEX account — done":"Please open the confirmation email and tap the link first, then log in.")}
+async function login(){if(!sb)return toast("No internet");
+ const{error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+ if(error)return toast(/invalid/i.test(error.message)?"Wrong email or password.":"Log in failed. Please try again.");
+ toast("Log in to APEX — done")}
+async function forgotPassword(){if(!sb)return toast("No internet");
+ const email=($("email")||{}).value?.trim();if(!email)return toast("Enter your email");
+ const{error}=await sb.auth.resetPasswordForEmail(email);
+ toast(error?"Could not send the email. Try again.":"Reset link sent to "+email)}
+async function logout(){confirmBox("Log out of APEX?","Your data stays on this device. The copy in your APEX account stays too.",
+ async()=>{if(sb)await sb.auth.signOut();toast("Logged out. Your data stays on this device.");render()},"Log out")}
 if(sb){
-  sb.auth.getSession().then(({data})=>{ user=data.session?data.session.user:null; reflectAuth(); if(user) pullSync(); });
-  sb.auth.onAuthStateChange((_e,session)=>{ const was=user&&user.id; user=session?session.user:null; reflectAuth();
-    if(user && user.id!==was) pullSync(); });
-} else setSync("Local only","","Supabase library did not load (offline?). Local mode works.");
+ sb.auth.getSession().then(({data})=>{user=data.session?data.session.user:null;
+  if(user)pullSync();else setSync("Local only","","Not synced yet");render()});
+ sb.auth.onAuthStateChange((_e,session)=>{const was=user&&user.id;user=session?session.user:null;
+  if(user&&user.id!==was)pullSync();if(!user)setSync("Local only","","Not synced yet");render()});
+}else setSync("Local only","","Not synced yet");
+
+/* ---------- Screens & FAB ---------- */
+const SCREENS={home:scrHome,plan:scrPlan,timetable:scrTimetable,focus:scrFocus,syllabus:scrSyllabus,
+ revision:scrRevision,flashcards:scrFlashcards,math:scrMath,exams:scrExams,results:scrResults,
+ accounts:scrAccounts,attendance:scrAttendance,todo:scrTodo,notes:scrNotes,analytics:scrAnalytics,
+ achievements:scrAchievements,more:scrMore,settings:scrSettings};
+const FABS={home:()=>homePill==="TASKS"?taskForm():noteForm(),plan:()=>slotForm(null,false),
+ timetable:()=>slotForm(null,true),syllabus:()=>subjectForm(),todo:()=>taskForm(),notes:()=>noteForm(),
+ exams:()=>examForm(),results:()=>resultForm(),accounts:()=>recordForm(),
+ flashcards:()=>{const d=curDeck();d?cardForm(d.id):deckForm()}};
 
 /* ---------- Init ---------- */
-save(false); render(); drawTimer();
+timer.total=timer.left=state.settings.pomo.focus*60;
+save(false);render();checkBadges();schedulerTick();
+if(!state.profile.onboarded)setTimeout(onboarding,400);
 </script>
 </body>
 </html>

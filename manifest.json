@@ -1,1 +1,25 @@
-{"background_color":"#0b0b0d","description":"Focus timer, timetable, subjects, flashcards and exam countdown. By Apurba Laskar.","display":"standalone","icons":[{"purpose":"any","sizes":"512x512","src":"logo.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"logo.png","type":"image/png"}],"name":"APEX — Study App","orientation":"portrait","scope":".","short_name":"APEX","start_url":".","theme_color":"#0b0b0d"}
+{
+ "background_color": "#0a0705",
+ "description": "APEX \u2014 Plan it. Focus. Crack it. By Apurba Laskar.",
+ "display": "standalone",
+ "icons": [
+  {
+   "purpose": "any",
+   "sizes": "512x512",
+   "src": "assets/logo.png",
+   "type": "image/png"
+  },
+  {
+   "purpose": "maskable",
+   "sizes": "512x512",
+   "src": "assets/logo.png",
+   "type": "image/png"
+  }
+ ],
+ "name": "APEX",
+ "orientation": "portrait",
+ "scope": ".",
+ "short_name": "APEX",
+ "start_url": ".",
+ "theme_color": "#0a0705"
+}

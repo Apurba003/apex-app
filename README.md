@@ -3,10 +3,15 @@
 APEX by **Apurba Laskar** — a mobile-first study app that runs in the browser and
 installs to the iPhone Home Screen like a real app. No App Store needed.
 
-Features: focus (Pomodoro) timer with breaks and session log, study
-timetable/plan slots, subjects + chapters progress, flashcards with quiz mode,
-exam countdown, quick notes, backup export/import (JSON), dark/light theme,
-and optional account login with cloud sync (Supabase).
+Rebuilt as a faithful replica of the APEX Android app (APEX 2.8.0) from its
+APK strings/assets — see `APK_STRINGS.md` for the full inventory. Features:
+Plan your Day (TASKS/NOTES), My Plan + Timetable, Focus/Pomodoro + Stopwatch,
+Syllabus + Revision, Flashcards + MCQ quiz, Math workouts/tricks/tables/grid/
+duel, Exams countdown (exact/tentative/TBA), Results, Accounts (Cash/Bank/UPI),
+Attendance, To-Do/Reminders, Notes/Albums/photos, Analytics, Achievements,
+backup export/import (JSON + clipboard), Recycle Bin, System/Light/Dark theme,
+and APEX Account login with cloud sync (Supabase). Reminders use the web
+Notification API and fire while the app is open.
 
 The app works fully offline/local without logging in. Data is stored in the
 browser (`localStorage`); when you log in, it syncs to your Supabase project
@@ -19,6 +24,8 @@ so phone and computer stay in step (last-write-wins).
 | `index.html` | The whole app (HTML/CSS/JS, Supabase JS via CDN) |
 | `manifest.json` | PWA manifest (name, icon, standalone display) |
 | `logo.png` | APEX logo / app icon (512×512) |
+| `assets/` | APK assets: logo, profile, noData, Poppins fonts (+OFL) |
+| `APK_STRINGS.md` | User-facing strings inventory extracted from the APK |
 | `setup.sql` | One-time Supabase table + security policies |
 | `README.md` | This file |
 
