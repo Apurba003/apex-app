@@ -178,6 +178,8 @@ function normalize(raw){
  (s.subjects||[]).forEach(sub=>{(sub.chapters||[]).forEach(c=>{if(!c.status)c.status=c.done?"Done":"Not Started"})});
  (s.exams||[]).forEach(e=>{e.type=e.type||"General";e.kind=e.kind||"exact";e.tests=e.tests||[]});
  ["tasks","notes","albums","photos","planSlots","timetable","decks","exams","results","accounts","records","focusLog","attendance","recycle"].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
+ if(!s.bankPlan||typeof s.bankPlan!=="object")s.bankPlan={v:1,seeded:{},deleted:{}};
+ s.bankPlan.seeded=s.bankPlan.seeded||{};s.bankPlan.deleted=s.bankPlan.deleted||{};
  return s;
 }
 let state;try{state=normalize(JSON.parse(localStorage.getItem(LS_KEY)))}catch(e){state=defaultState()}
@@ -292,8 +294,116 @@ function taskCard(t){
  <span class="badge ${t.priority==="High"?"red":""}">${esc(t.priority||"Medium")}</span></div>`;
 }
 
+
+/* ---------- BANKING 2027 FULL-YEAR SCHEDULE (17 Dec 2026 – 31 Dec 2027) ---------- */
+/* Generated per day on view (materialized into planSlots with deterministic
+   ids), so sync data stays small and user edits/deletes are preserved. */
+const BANK_START="2026-12-17",BANK_END="2027-12-31";
+const BANK_WEEKS=[
+["2026-12-17","2026-12-23","Speed: Tables 1-25, Squares 1-40, Cubes 1-20, % to Fraction, Simplification, Approximation","Saurav Sir Zero to Hero start + Puzzle-Making Trick basics","Adda247 Zero to Hero start","Static 1: Rivers & Lakes + Banking Awareness start (Kapil Kathpal), small notes"],
+["2026-12-24","2026-12-31","Quadratic Equations, Number Series (Missing Number) + Speed test","Saurav Sir finish, Sanjay Sir Art of Reasoning start","Adda247 finish, 120 Rules of Grammar Rules 1-30","Static 2: Union Ministries & Ministers"],
+["2027-01-01","2027-01-07","Ratio & Proportion (Kaushik Sir)","Sanjay Sir Zero to Hero (Prelims part)","120 Rules 31-60","Static 3: Wildlife Sanctuaries (North-East)"],
+["2027-01-08","2027-01-14","Percentage (Kaushik Sir)","Sanjay Sir continue + One Shot start, 1-2 puzzle sets daily","120 Rules 61-90","Static 4: Tiger Reserves (North-East)"],
+["2027-01-15","2027-01-21","Average — Step 2 complete","Sanjay Sir Zero to Hero complete","120 Rules 91-120 complete","Static 5: Heads of Important Organisations (North-East)"],
+["2027-01-22","2027-01-28","DI: Table DI, Bar DI, Line DI (Kaushik Sir)","Last 5 Years Puzzle (Sanjay Sir) start","Varun Sir 300 Concepts start — add under 120 Rules notes","Static 6: Digits of Codes (Aadhaar, PAN, Bhu-Aadhaar)"],
+["2027-01-29","2027-02-04","DI finish: Pie DI, Caselet DI, Mixed DI","Last 5 Years Puzzle continue","300 Concepts continue","Static 7: Important Days (PYQ dates)"],
+["2027-02-05","2027-02-11","Arithmetic Round 1: Profit & Loss, Simple Interest, Compound Interest","Last 5 Years Puzzle finish","300 Concepts finish + mixed practice","Banking Awareness continue (Kapil Kathpal)"],
+["2027-02-12","2027-02-18","Arithmetic Round 1: Time & Work, Pipes & Cistern, Time Speed & Distance, Train / Boat","Normal Puzzle","Mixed practice (Para Jumble attempt last)","Current Affairs revision (Dec-Jan)"],
+["2027-02-19","2027-02-25","Arithmetic Round 1 finish: Mixture & Alligation, Partnership, Ages","Sanjay Sir PYQ start","Descriptive start: Email (Varun Sir)","Static Awareness 1-7 revision"],
+["2027-02-26","2027-03-04","Arithmetic Round 2: weak chapters, questions khud try karo","Sanjay Sir PYQ continue","Descriptive: Essay (universal format)","February CA Weekly PDFs + Yellow AI Quiz"],
+["2027-03-05","2027-03-11","Arithmetic Round 3 + playlist 2nd time, pehle khud try","Machine Input-Output + Coding-Decoding (learn last, attempt last)","Descriptive practice 2x + Grammar revision","3-4 months CA compilation start"],
+["2027-03-12","2027-03-18","Kaushik Sir PDF questions — pehle khud try, atko toh video","Critical Reasoning start","Mixed sectional practice","Static + Banking Awareness revision, Computer SSC PDF finish"],
+["2027-03-19","2027-03-25","Kaushik Sir Mixed Questions","Critical Reasoning + Puzzle mixed PYQ","Descriptive + mixed practice","CA Mock Drill (AI Pro), 3-4 months CA"],
+["2027-03-26","2027-03-31","Buffer: bacha chapter + weak chapters + notes revision","Weak puzzle types + notes revision","Descriptive final practice + notes revision","GA final revision — 31 Mar Prelims-ready checkpoint"]];
+const BANK_MONTHS={
+"2027-04":{phase:"Mains Start",q:["Number System (Kaushik, phir Harshal)","Quadratic / Algebra (Kaushik, phir Harshal)","Mains DI: Arithmetic DI start","Number System + Algebra mixed practice"],r:"Mains-level Puzzle + Critical Reasoning",e:"Descriptive: Email + Essay (universal format)",ga:"3-4 months CA intensive + Banking Awareness revision"},
+"2027-05":{phase:"Mains Core",q:["Mains DI: Caselet / Missing / Logical DI","Mains Arithmetic start (Kaushik, phir Harshal)","Mains DI mixed sets","Arithmetic: Profit-Loss, SI-CI Mains level"],r:"Mains Puzzle sets + Critical Reasoning PYQ",e:"Descriptive practice + Reading Comprehension Mains level",ga:"CA Weekly PDF + Banking Awareness, Yellow AI Quiz"},
+"2027-06":{phase:"Mains Core",q:["Mains Arithmetic: Time-Work, TSD, Mixture, Partnership","Mains DI + Arithmetic mixed","Quadratic / Algebra Mains PYQ","Number System + DI revision"],r:"Critical Reasoning + Mains Puzzle mixed PYQ",e:"Descriptive 3x/week + Grammar/RC mixed",ga:"CA 4 months compilation + Static revision"},
+"2027-07":{phase:"Mains + Prelims Speed",q:["Mains Quant mixed sets (Harshal, Kaushik method)","Prelims Quant speed sets","Mains DI timed sets","Weak chapter redo"],r:"Mains Puzzle timed + Input-Output/Coding revision",e:"RC + Descriptive + Para Jumble (attempt last)",ga:"CA + Banking Awareness revision, CA Mock Drill"},
+"2027-08":{phase:"PYQ Phase",q:["Mains Quant PYQ (SBI/IBPS)","Prelims Quant PYQ sectional","Mains DI PYQ","Arithmetic PYQ mixed"],r:"Reasoning PYQ: Puzzle + Critical Reasoning",e:"English PYQ + Descriptive",ga:"CA 5-6 months + Static/Banking revision"},
+"2027-09":{phase:"Mock Phase",q:["Quant sectional mock + analysis","Mains Quant mixed mock sets","Weak topics redo","Speed: Simplification/Approximation/Series"],r:"Reasoning sectional + Puzzle marathon",e:"English sectional + Descriptive",ga:"CA Mock Drill + Banking Awareness PYQ"},
+"2027-10":{phase:"Exam Phase",q:["Quant mock + weak redo","DI + Arithmetic revision","Speed sets + Quadratic/Series","Mains Quant revision"],r:"Puzzle + Critical Reasoning revision",e:"RC/Descriptive revision",ga:"CA last 6 months revision + Static"},
+"2027-11":{phase:"Mock Marathon",q:["Full mock Quant analysis + redo","Quant sectional (Prelims + Mains)","Weak chapter final redo","Formula/trick notes revision"],r:"Reasoning mock analysis + Puzzle sets",e:"English mock analysis + Descriptive final",ga:"CA final revision + Important Days/Ministries"},
+"2027-12":{phase:"Final Revision",q:["Light Quant sets + formula revision","DI/Arithmetic final revision","Speed practice","Notes revision only"],r:"Puzzle light sets + notes revision",e:"Descriptive + vocabulary revision",ga:"CA + Banking Awareness final revision"}};
+function bankPhase(ds){
+ if(ds<BANK_START||ds>BANK_END)return null;
+ const wi=BANK_WEEKS.findIndex(w=>ds>=w[0]&&ds<=w[1]);
+ if(wi>=0)return{label:"Banking 2027 Prelims · Week "+(wi+1)+" of 15",week:wi};
+ const m=BANK_MONTHS[ds.slice(0,7)];
+ if(m)return{label:"Banking 2027 · "+m.phase,month:ds.slice(0,7)};
+ return{label:"Banking 2027"};
+}
+function bankTopics(ds){
+ const wi=BANK_WEEKS.findIndex(w=>ds>=w[0]&&ds<=w[1]);
+ if(wi>=0){const w=BANK_WEEKS[wi];return{q:w[2],r:w[3],e:w[4],ga:w[5]}}
+ const m=BANK_MONTHS[ds.slice(0,7)];if(!m)return null;
+ const d=new Date(ds+"T00:00:00"),wom=Math.min(3,Math.floor((d.getDate()-1)/7));
+ return{q:m.q[wom],r:m.r,e:m.e,ga:m.ga};
+}
+function bankExtraMin(ds){
+ if(ds<"2027-01-15")return 0;
+ if(ds<="2027-01-31")return 30;
+ if(ds<="2027-02-28")return 60;
+ if(ds<="2027-06-30")return 105;
+ if(ds<="2027-09-30")return 150;
+ return 180;
+}
+function bankSlotsFor(ds){
+ const ph=bankPhase(ds);if(!ph)return[];
+ const t=bankTopics(ds),dow=new Date(ds+"T00:00:00").getDay();
+ const S=(start,end,title,subject,priority)=>({id:"bank-"+ds+"-"+start.replace(":",""),date:ds,start,end,title,subject:subject||"",priority:priority||"High",status:"Pending",bank:true});
+ if(ds==="2026-12-31")return[
+  S("07:00","08:00","Sectional Test: Quant (Step 1)","Quant"),
+  S("08:10","09:10","Sectional Test: Reasoning","Reasoning"),
+  S("09:20","10:20","Sectional Test: English","English"),
+  S("10:30","11:30","Sectional analysis: wrong/skipped ka reason likho",""),
+  S("11:30","12:00","GA: Static 2 revision + Banking Awareness","Current Affairs")];
+ if(dow===6){ /* Saturday */
+  const mock=ds<"2027-01-29"?"Sectional Mock (Testbook, memory-based)":ds>="2027-03-19"?"Full Mock 1: Testbook (memory-based)":"Full Mock (Testbook, memory-based)";
+  return[S("07:00","09:00",mock,""),
+   S("09:10","10:10","Mock analysis: har wrong/skipped ka reason + weak redo",""),
+   S("10:20","11:05","CA Weekly PDF: smart points, small notes","Current Affairs"),
+   S("11:15","11:45","Computer: SSC video PDF","Computer Awareness"),
+   S("11:55","12:25","Weak topics redo: "+t.q,"Quant","Medium")];
+ }
+ if(dow===0){ /* Sunday */
+  const mock=ds<"2027-02-01"?"Sectional / weak topics revision":ds>="2027-03-19"?"Full Mock 2: Oliveboard / Guidely + analysis":"Full Mock (Oliveboard / Guidely)";
+  return[S("07:00","07:45","Yellow AI Quiz (CA Weekly PDF revision)","Current Affairs"),
+   S("07:55","09:55",mock,""),
+   S("10:05","10:50","Mock analysis + weak topics revision",""),
+   S("11:00","11:30","Catch-up: miss hua block / adhoore notes (max 30 min)","","Medium"),
+   S("11:30","12:00","Next week plan + Done tick + 3 mistakes revision","","Medium")];
+ }
+ const slots=[
+  S("07:00","08:30","Quant: "+t.q+" — 15m speed + 55m video/notes + 20m practice (notes band)","Quant"),
+  S("08:40","09:55","Reasoning: "+t.r+" — 50m video/notes + 25m timed practice","Reasoning"),
+  S("10:05","11:05","English: "+t.e+" — 40m video/notes + 20m practice","English"),
+  S("11:15","11:45","GA/CA: "+t.ga+" — reading + small notes","Current Affairs"),
+  S("11:45","12:00","Revision: aaj ke notes + 3 mistakes + kal ka starting point","","Medium")];
+ const ex=bankExtraMin(ds);
+ if(ex>0){
+  const endM=12*60+ex,eh=String(Math.floor(endM/60)).padStart(2,"0"),em=String(endM%60).padStart(2,"0");
+  const label=ds>="2027-04-01"?"Prelims sectional / mixed practice + Descriptive/CA extra":
+   ds>="2027-03-01"?"Extra: Descriptive / CA / mixed practice":
+   ds>="2027-02-01"?"Extra: weak subject practice + mock analysis":"Extra: sabse weak subject practice";
+  slots.push(S("12:00",eh+":"+em,label,"","Medium"));
+ }
+ return slots;
+}
+function materializeBankDay(ds){
+ if(!bankPhase(ds))return;
+ if(!state.bankPlan)state.bankPlan={v:1,seeded:{},deleted:{}};
+ if(state.bankPlan.seeded[ds])return;
+ bankSlotsFor(ds).forEach(s=>{
+  if(state.bankPlan.deleted[s.id])return;
+  if(!state.planSlots.some(x=>x.id===s.id))state.planSlots.push(s);
+ });
+ state.bankPlan.seeded[ds]=1;save();
+}
+
 /* ---------- HOME ---------- */
 function scrHome(){
+ materializeBankDay(todayStr());
  const p=state.profile,ne=nextExam(),pinned=state.exams.find(e=>e.pinned)||(ne&&ne.e);
  const pd=pinned?daysUntil(examDate(pinned)):null;
  const nowT=new Date().toTimeString().slice(0,5);
@@ -357,9 +467,10 @@ function slotForm(slot,isTimetable){
   else{data.date=v.date;if(slot)Object.assign(slot,data);else state.planSlots.push({id:uid(),status:"Pending",...data})}
   save();render()});
  if(slot){const b=document.createElement("button");b.className="red";b.style.cssText="width:100%;margin-top:10px";b.textContent="Delete";
-  b.onclick=()=>{if(isTimetable)state.timetable=state.timetable.filter(x=>x.id!==slot.id);else state.planSlots=state.planSlots.filter(x=>x.id!==slot.id);save();closeModal();render()};$("sheet").appendChild(b)}
+  b.onclick=()=>{if(isTimetable)state.timetable=state.timetable.filter(x=>x.id!==slot.id);else{if(slot.bank){if(!state.bankPlan)state.bankPlan={v:1,seeded:{},deleted:{}};state.bankPlan.deleted[slot.id]=1}state.planSlots=state.planSlots.filter(x=>x.id!==slot.id)}save();closeModal();render()};$("sheet").appendChild(b)}
 }
 function scrPlan(){
+ materializeBankDay(planDate);
  const slots=state.planSlots.filter(s=>s.date===planDate).sort((a,b)=>a.start.localeCompare(b.start));
  const plannedMin=slots.reduce((sum,s)=>{const[a,b]=[s.start,s.end].map(t=>{const[h,m]=t.split(":").map(Number);return h*60+m});return sum+Math.max(0,b-a)},0);
  const doneMin=slots.filter(s=>s.status==="Completed").reduce((sum,s)=>{const[a,b]=[s.start,s.end].map(t=>{const[h,m]=t.split(":").map(Number);return h*60+m});return sum+Math.max(0,b-a)},0);
@@ -368,7 +479,9 @@ function scrPlan(){
  return head(planDate===todayStr()?"My Plan for Today":"My Plan",DAYS[d.getDay()]+", "+fmtDate(planDate))+
  `<div class="row"><button class="secondary small" onclick="shiftPlan(-1)">‹ Previous day</button>
  <button class="secondary small grow" onclick="planDate=todayStr();render()">Today</button>
- <button class="secondary small" onclick="shiftPlan(1)">Next day ›</button></div><div style="height:12px"></div>
+ <button class="secondary small" onclick="shiftPlan(1)">Next day ›</button></div>
+ <div class="row" style="margin-top:8px"><input type="date" class="grow" value="${planDate}" min="2026-12-17" max="2027-12-31" onchange="if(this.value){planDate=this.value;render()}"></div>
+ ${bankPhase(planDate)?`<div class="muted small" style="margin-top:8px">${esc(bankPhase(planDate).label)} · 17 Dec 2026 – 31 Dec 2027 schedule</div>`:""}<div style="height:12px"></div>
  <div class="card"><div class="row"><div class="grow"><div class="muted">Goal (today's plan)</div>
  <b>${fmtMin(doneMin)} / ${fmtMin(plannedMin)} planned</b><div class="muted small">Daily goal ${fmtMin(state.profile.dailyGoalMin)} · Studied ${fmtMin(studyOn(planDate))}</div></div>
  <span class="badge lime">${slots.filter(s=>s.status==="Completed").length}/${slots.length} done</span></div>
