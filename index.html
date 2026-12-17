@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>APEX</title>
 <meta name="description" content="APEX — Plan it. Focus. Crack it. By Apurba Laskar.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#d4e157">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="APEX">
@@ -19,12 +19,20 @@
 @font-face{font-family:Poppins;src:url(assets/fonts/Poppins-SemiBold.ttf);font-weight:600}
 @font-face{font-family:Poppins;src:url(assets/fonts/Poppins-Bold.ttf);font-weight:700}
 @font-face{font-family:Poppins;src:url(assets/fonts/Poppins-ExtraBold.ttf);font-weight:800}
-/* APEX APK design — colors sampled pixel-exact from APK screenshot.png */
-:root{--bg:#000;--card:#1e1e1e;--card2:#2a2a2a;--text:#fff;--muted:#9b9a99;--line:#2a2a2a;--lime:#d3e157;--note:#d8e77c;--pink:#ce6679;--pill:#2a2a2a;--pill-on:#6c6a69;--red:#e53935;--yellow:#f5c518;--green:#4caf50}
-html[data-theme=light]{--bg:#f6f1e7;--card:#fff;--card2:#f1ead9;--text:#1b1712;--muted:#6f675c;--line:#e2d9c8;--pill:#e8dfca;--pill-on:#fff}
+/* APEX APK design — Light is the APK default ("Light is the default; Dark is easier on the eyes at night").
+   Palette extracted from APK libapp.so code immediates: lime #D4E157, amber #FFDA61,
+   blue-grey #90A4AE, green #81C784, purple #BA68C8, indigo #7986CB; logo red #E4312C / yellow #F2C230.
+   Dark theme = APK screenshot.png palette (black→brown, lime #D3E157, note #D8E77C, pink #CE6679). */
+:root{--bg:#000;--card:#1e1e1e;--card2:#2a2a2a;--text:#fff;--muted:#9b9a99;--line:#2a2a2a;--lime:#d4e157;--note:#d8e77c;--pink:#ce6679;--pill:#2a2a2a;--pill-on:#6c6a69;--red:#e4312c;--yellow:#f2c230;--green:#81c784;--amber:#ffda61;--bluegrey:#90a4ae;--purple:#ba68c8;--indigo:#7986cb}
+html[data-theme=light]{--bg:#fafafa;--card:#fff;--card2:#f1f4e4;--text:#171a08;--muted:#6b705c;--line:#e6ead2;--pill:#eef1dc;--pill-on:#d4e157;--pink:#ce6679}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:Poppins,-apple-system,sans-serif;background:linear-gradient(180deg,#000 0%,#0f0d0c 30%,#24140f 62%,#391e15 100%);background-attachment:fixed;color:var(--text);padding-bottom:calc(92px + env(safe-area-inset-bottom))}
-html[data-theme=light] body{background:linear-gradient(180deg,#fff8ea,#f3e7cf)}
+html[data-theme=light] body{background:linear-gradient(180deg,#ffffff 0%,#f7f9ec 55%,#eef3d8 100%)}
+html[data-theme=light] .card,html[data-theme=light] .taskcard,html[data-theme=light] .moregrid button{box-shadow:0 1px 4px rgba(60,70,20,.08)}
+html[data-theme=light] .arrowpill{background:#eef1dc;color:#4a5222}
+html[data-theme=light] #syncPill{background:#eef1dc}
+html[data-theme=light] .circle{border-color:#b9c48a}
+html[data-theme=light] .pills button{color:#7a8150}
 main{max-width:680px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 20px 20px}
 h1{font-size:22px;font-weight:600;margin:0 0 4px;letter-spacing:.01em}h2{font-size:18px;font-weight:600;margin:0 0 10px}h3{font-size:15px;font-weight:600;margin:14px 0 8px}
 .muted{color:var(--muted);font-size:13px}.small{font-size:12px}.big{font-size:38px;font-weight:700;line-height:1.1}
@@ -55,7 +63,8 @@ html[data-theme=light] .pills button.on{color:#1a1c0a}
 .doneText{text-decoration:line-through;color:var(--muted)}
 .fab{position:fixed;right:22px;bottom:calc(96px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:15px;background:var(--lime);color:#1a1c0a;font-size:28px;font-weight:400;z-index:15;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:0}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(10,8,7,.94);backdrop-filter:blur(14px);border-top:1px solid #241a15;padding:8px 6px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr)}
-html[data-theme=light] nav{background:rgba(255,250,238,.94)}
+html[data-theme=light] nav{background:rgba(255,255,255,.95);border-top:1px solid #e6ead2}
+html[data-theme=light] nav button.active{color:#7a8c1f}
 nav button{background:transparent;color:var(--muted);padding:7px 2px;font-size:11px;border-radius:10px}
 nav button.active{color:var(--lime)}nav span{display:block;font-size:19px;margin-bottom:1px}
 .empty{text-align:center;color:var(--muted);padding:18px 8px}.empty img{width:150px;max-width:55vw;opacity:.95}
@@ -248,7 +257,7 @@ const CATEGORIES=["Food","Travel","Shopping","Books","Stationery","Health","Rent
 const RESULT_TYPES=["Full Mock Test","Overall / Full mock","Sectional Mock","Sectional Mock: Quant","Sectional Mock: Reasoning","Sectional Mock: English","Prelims Full Mocks","Mains Full Mocks","Class test / short exam","IBPS PO Prelims PYQ","IBPS PO Mains PYQ","IBPS Clerk PYQ","SBI PO PYQ","SBI Clerk PYQ","RRB PO / Clerk PYQ","RBI Assistant PYQ","LIC AAO PYQ","LIC ADO PYQ","NIACL AO PYQ"];
 function defaultState(){return{
  profile:{name:"",institute:"",classProgram:"",targetExam:"",dailyGoalMin:270,onboarded:false},
- settings:{theme:"dark",autoSync:true,notifPlan:true,notifTasks:true,notifBreak:true,morningSummary:true,morningTime:"06:30",dailyReminder:true,dailyReminderTime:"07:00",pomo:{focus:25,short:5,long:15,longAfter:4,autoBreak:true,vibration:true,keySounds:false}},
+ settings:{theme:"light",themeMigratedV2:true,autoSync:true,notifPlan:true,notifTasks:true,notifBreak:true,morningSummary:true,morningTime:"06:30",dailyReminder:true,dailyReminderTime:"07:00",pomo:{focus:25,short:5,long:15,longAfter:4,autoBreak:true,vibration:true,keySounds:false}},
  tasks:[],notes:[],albums:[],photos:[],planSlots:[],timetable:[],
  subjects:SEED_SUBJECTS.map(([name,chs])=>({id:uid(),name,weak:false,chapters:chs.map(n=>({id:uid(),name:n,status:"Not Started",weak:false,revisedRound:0,lastRevised:""}))})),
  revisionRound:1,syllabusSeedV:2,
@@ -258,11 +267,22 @@ function defaultState(){return{
  recycle:[]
 }}
 function normalize(raw){
- const s=Object.assign(defaultState(),raw||{});
- s.profile=Object.assign(defaultState().profile,s.profile||{});
- s.settings=Object.assign(defaultState().settings,s.settings||{});
- s.settings.pomo=Object.assign(defaultState().settings.pomo,(s.settings||{}).pomo||{});
- s.math=Object.assign(defaultState().math,s.math||{});
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))raw={};
+ const s=Object.assign(defaultState(),raw);
+ const obj=v=>(v&&typeof v==="object"&&!Array.isArray(v))?v:{};
+ s.profile=Object.assign(defaultState().profile,obj(s.profile));
+ s.settings=Object.assign(defaultState().settings,obj(s.settings));
+ s.settings.pomo=Object.assign(defaultState().settings.pomo,obj(s.settings.pomo));
+ s.math=Object.assign(defaultState().math,obj(s.math));
+ ["rounds","custom","tricksPractised"].forEach(k=>{if(!Array.isArray(s.math[k]))s.math[k]=[]});
+ if(!Array.isArray(s.subjects))s.subjects=defaultState().subjects;
+ s.subjects=s.subjects.filter(x=>x&&typeof x==="object").map(x=>({id:x.id||uid(),name:String(x.name||"Subject"),weak:!!x.weak,
+  chapters:(Array.isArray(x.chapters)?x.chapters:[]).filter(c=>c&&typeof c==="object").map(c=>({id:c.id||uid(),name:String(c.name||"Chapter"),status:c.status||(c.done?"Done":"Not Started"),weak:!!c.weak,revisedRound:c.revisedRound||0,lastRevised:c.lastRevised||""}))}));
+ if(!Array.isArray(s.decks))s.decks=defaultState().decks;
+ s.decks=s.decks.filter(d=>d&&typeof d==="object").map(d=>({id:d.id||uid(),name:String(d.name||"Deck"),
+  cards:(Array.isArray(d.cards)?d.cards:[]).filter(c=>c&&typeof c==="object").map(c=>({id:c.id||uid(),q:String(c.q||""),a:String(c.a||""),wrongs:Array.isArray(c.wrongs)?c.wrongs:[]}))}));
+ /* APK default theme is Light; earlier web builds forced Dark. Migrate once. */
+ if(!(raw.settings&&raw.settings.themeMigratedV2)){s.settings.theme="light";s.settings.themeMigratedV2=true}
  if(raw&&raw.theme&&!raw.settings)s.settings.theme=raw.theme;
  if(raw&&Array.isArray(raw.slots)&&raw.slots.length&&!s.timetable.length)
    s.timetable=raw.slots.map(x=>({id:x.id||uid(),day:x.day==="Daily"?-1:DAYS.indexOf(x.day),start:x.start,end:x.end,title:x.title,subject:""}));
@@ -272,8 +292,17 @@ function normalize(raw){
    s.notes=[{id:uid(),title:"Notes",body:raw.notes,category:"Notes",albumId:"",ts:Date.now()}];
  (s.subjects||[]).forEach(sub=>{(sub.chapters||[]).forEach(c=>{if(!c.status)c.status=c.done?"Done":"Not Started"})});
  if(!raw||!raw.syllabusSeedV||raw.syllabusSeedV<2)mergeBankingSyllabus(s);
- (s.exams||[]).forEach(e=>{e.type=e.type||"General";e.kind=e.kind||"exact";e.tests=e.tests||[]});
- ["tasks","notes","albums","photos","planSlots","timetable","decks","exams","results","accounts","records","focusLog","attendance","recycle"].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
+ if(!Array.isArray(s.exams))s.exams=[];
+ s.exams=s.exams.filter(e=>e&&typeof e==="object");
+ s.exams.forEach(e=>{e.id=e.id||uid();e.name=String(e.name||"Exam");e.type=e.type||"General";e.kind=e.kind||"exact";if(!Array.isArray(e.tests))e.tests=[]});
+ ["tasks","notes","albums","photos","planSlots","timetable","results","accounts","records","focusLog","attendance","recycle"].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[];s[k]=s[k].filter(x=>x&&typeof x==="object")});
+ s.tasks.forEach(t=>{t.id=t.id||uid();t.title=String(t.title||"Task");t.date=t.date||"";t.time=t.time||""});
+ s.notes.forEach(n=>{n.id=n.id||uid();n.title=String(n.title||"");n.body=String(n.body||"");n.category=n.category||"Notes";n.ts=n.ts||Date.now()});
+ s.planSlots.forEach(x=>{x.id=x.id||uid();x.title=String(x.title||"Study");x.start=x.start||"07:00";x.end=x.end||"08:00";x.status=x.status||"Pending"});
+ s.focusLog.forEach(f=>{f.id=f.id||uid();f.minutes=+f.minutes||0;f.date=f.date||todayStr()});
+ s.results.forEach(r=>{r.id=r.id||uid();r.name=String(r.name||"Test");r.type=r.type||"Full Mock Test";r.score=+r.score||0;r.max=+r.max||100;r.date=r.date||todayStr()});
+ s.records.forEach(r=>{r.id=r.id||uid();r.amount=+r.amount||0;r.category=String(r.category||"");r.note=String(r.note||"");r.date=r.date||todayStr()});
+ s.accounts.forEach(a=>{a.id=a.id||uid();a.name=String(a.name||"Account");a.kind=a.kind||"Cash";a.opening=+a.opening||0});
  if(!s.bankPlan||typeof s.bankPlan!=="object")s.bankPlan={v:1,seeded:{},deleted:{}};
  s.bankPlan.seeded=s.bankPlan.seeded||{};s.bankPlan.deleted=s.bankPlan.deleted||{};
  return s;
@@ -281,7 +310,7 @@ function normalize(raw){
 let state;try{state=normalize(JSON.parse(localStorage.getItem(LS_KEY)))}catch(e){state=defaultState()}
 let updatedAt=localStorage.getItem(LS_TS)||new Date(0).toISOString();
 let user=null,syncTimer=null,syncMsg="Local only",syncCls="",syncDetail="";
-function save(sync=true){updatedAt=new Date().toISOString();try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){toast("Storage full — remove some photos")}localStorage.setItem(LS_TS,updatedAt);
+function save(sync=true){updatedAt=new Date().toISOString();try{localStorage.setItem(LS_KEY,JSON.stringify(state));localStorage.setItem(LS_TS,updatedAt)}catch(e){toast("Storage full — remove some photos")}
  if(sync&&user&&state.settings.autoSync){clearTimeout(syncTimer);syncTimer=setTimeout(()=>pushSync(false),1500)}}
 function applyTheme(){const t=state.settings.theme;document.documentElement.dataset.theme=t==="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t}
 let screen="home",param=null,homePill="TASKS",planDate=todayStr();
@@ -313,7 +342,7 @@ function submitForm(){const vals={};document.querySelectorAll("[id^='f-']").forE
  if(formCb&&formCb(vals)!==false)closeModal()}
 function confirmBox(title,body,cb,label="Delete"){
  openForm(title,[{k:"_b",label:body,type:"checkbox",value:true}],()=>{cb()},label);
- const el=$("f-_b");if(el)el.closest(".item").style.display="none";
+ const el=$("f-_b");if(el&&el.closest){const it=el.closest(".item");if(it)it.style.display="none"}
 }
 function toRecycle(kind,label,data){state.recycle.unshift({id:uid(),kind,label,data,ts:Date.now()})}
 function studyOn(date){return state.focusLog.filter(f=>f.date===date).reduce((s,f)=>s+f.minutes,0)}
@@ -369,7 +398,7 @@ function taskForm(t){
  if(t){const b=document.createElement("button");b.className="red";b.style.cssText="width:100%;margin-top:10px";b.textContent="Delete";
   b.onclick=()=>{state.tasks=state.tasks.filter(x=>x.id!==t.id);save();closeModal();render();toast("Task deleted")};$("sheet").appendChild(b)}
 }
-function toggleTask(id){const t=state.tasks.find(x=>x.id===id);t.done=!t.done;save();render()}
+function toggleTask(id){const t=state.tasks.find(x=>x.id===id);if(!t)return;t.done=!t.done;save();render()}
 function noteForm(n){
  openForm(n?"Edit Note":"New Note",[
   {k:"title",label:"Title",value:n?n.title:""},
@@ -535,7 +564,7 @@ function scrHome(){
  ${up?`<div class="card"><div class="muted small" style="letter-spacing:.12em">UP NEXT</div>
  <div class="row"><b class="grow">${esc(up.title)}</b><span class="badge lime">${fmtTime(up.start)} – ${fmtTime(up.end)}</span></div>
  <div class="muted">What's next, and when · Tap to start your next</div>
- <p><button onclick="startFocusFor('${esc(up.subject||up.title)}')">Start</button></p></div>`
+ <p><button onclick="startFocusSlot('${up.id}')">Start</button></p></div>`
  :`<div class="card"><div class="muted small" style="letter-spacing:.12em">UP NEXT</div><p class="muted">Nothing planned in the next 7 days</p>
  <button class="secondary small" onclick="go('plan')">Add to Plan</button></div>`}
  <div class="card"><h2>Quick Actions</h2><div class="chiprow">
@@ -599,14 +628,17 @@ function scrPlan(){
  ${slots.length?slots.map(s=>`<div class="taskcard"><button class="circle ${s.status==="Completed"?"done":""}" onclick="toggleSlot('${s.id}')">${s.status==="Completed"?"✓":""}</button>
  <div class="grow" onclick="slotForm(state.planSlots.find(x=>x.id==='${s.id}'),false)"><b class="${s.status==="Completed"?"doneText":""}">${esc(s.title)}</b>
  <div class="muted">${fmtTime(s.start)} – ${fmtTime(s.end)}${s.subject?" · "+esc(s.subject):""} · ${esc(s.status)}</div></div>
- <button class="secondary small" onclick="startFocusFor('${esc(s.subject||s.title)}')">Focus</button></div>`).join("")
+ <button class="secondary small" onclick="startFocusSlot('${s.id}')">Focus</button></div>`).join("")
  :emptyState(planDate===todayStr()?"No plan for today yet":"No plan for this day")}
  ${slots.length?`<button class="secondary" style="width:100%" onclick="clearDay()">Clear day</button>`:""}`;
 }
 function shiftPlan(n){const d=new Date(planDate+"T00:00:00");d.setDate(d.getDate()+n);planDate=todayStr(d);render()}
-function toggleSlot(id){const s=state.planSlots.find(x=>x.id===id);s.status=s.status==="Completed"?"Pending":"Completed";
+function toggleSlot(id){const s=state.planSlots.find(x=>x.id===id);if(!s)return;
+ s.status=s.status==="Completed"?"Pending":"Completed";
  if(s.status==="Completed"){const[a,b]=[s.start,s.end].map(t=>{const[h,m]=t.split(":").map(Number);return h*60+m});
-  state.focusLog.push({id:uid(),date:s.date,minutes:Math.max(1,b-a),label:s.subject||s.title,mode:"Plan",ts:Date.now()})}
+  if(!state.focusLog.some(f=>f.slotId===s.id))
+   state.focusLog.push({id:uid(),slotId:s.id,date:s.date,minutes:Math.max(1,b-a),label:s.subject||s.title,mode:"Plan",ts:Date.now()})}
+ else state.focusLog=state.focusLog.filter(f=>f.slotId!==s.id);
  save();render()}
 function fillFromTimetable(){
  const dow=new Date(planDate+"T00:00:00").getDay();
@@ -619,9 +651,11 @@ function fillFromTimetable(){
 function copyPlanNext(){const src=state.planSlots.filter(s=>s.date===planDate);if(!src.length){toast("No plan for this day");return}
  const d=new Date(planDate+"T00:00:00");d.setDate(d.getDate()+1);const nd=todayStr(d);
  src.forEach(s=>{if(!state.planSlots.some(x=>x.date===nd&&x.start===s.start&&x.title===s.title))
-  state.planSlots.push({...s,id:uid(),date:nd,status:"Pending"})});
+  state.planSlots.push({...s,id:uid(),date:nd,status:"Pending",bank:false})});
  save();toast("Copy plan to next day — done");planDate=nd;render()}
 function clearDay(){confirmBox("Clear this day's plan?","Plans already made for past days stay as they are.",()=>{
+ if(!state.bankPlan)state.bankPlan={v:1,seeded:{},deleted:{}};
+ state.planSlots.filter(s=>s.date===planDate&&s.bank).forEach(s=>state.bankPlan.deleted[s.id]=1);
  state.planSlots=state.planSlots.filter(s=>s.date!==planDate);save();render()},"Clear day")}
 function addStudyTime(){
  openForm("Add study time manually",[
@@ -647,6 +681,7 @@ function scrTimetable(){
 /* ---------- FOCUS ---------- */
 let timer={mode:"Focus",total:25*60,left:25*60,int:null,endAt:0,cycle:0,label:"",stopwatch:false,elapsed:0};
 function startFocusFor(label){timer.label=label;go("focus")}
+function startFocusSlot(id){const s=state.planSlots.find(x=>x.id===id);timer.label=s?(s.subject||s.title):"";go("focus")}
 function setPhase(mode,mins){timer.mode=mode;timer.total=timer.left=mins*60;timer.stopwatch=false;stopInt();render()}
 function stopInt(){clearInterval(timer.int);timer.int=null}
 function beep(){try{const ctx=new(window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();
@@ -657,7 +692,7 @@ function notify(title,body){if("Notification"in window&&Notification.permission=
 function finishPhase(){
  beep();const p=state.settings.pomo;
  if(timer.mode==="Focus"){
-  const mins=Math.round(timer.total/60);
+  const mins=Math.round((timer.total-timer.left)/60);
   if(mins>=1){state.focusLog.push({id:uid(),date:todayStr(),minutes:mins,label:timer.label||"Focus",mode:"Pomodoro",ts:Date.now()});save()}
   else toast("Session under 1 minute was not saved");
   timer.cycle++;const isLong=timer.cycle%p.longAfter===0;
@@ -762,7 +797,7 @@ function scrSyllabus(){
  }).join(""):emptyState(state.subjects.length?"Nothing matches":"No subjects"))+
  (state.subjects.length?"":`<p class="muted" style="text-align:center">Add a subject to start tracking chapters.</p>`);
 }
-function cycleChapter(sid,cid){const c=state.subjects.find(s=>s.id===sid).chapters.find(c=>c.id===cid);
+function cycleChapter(sid,cid){const sub=state.subjects.find(s=>s.id===sid);if(!sub)return;const c=sub.chapters.find(c=>c.id===cid);if(!c)return;
  c.status=c.status==="Not Started"?"In Progress":c.status==="In Progress"?"Done":"Not Started";save();render()}
 function subjectForm(s){
  openForm(s?"Edit Subject":"Add Subject",[{k:"name",label:"Subject name",value:s?s.name:""}],
@@ -822,14 +857,14 @@ function scrRevision(){
   <div class="grow"><b>${esc(c.name)}</b><div class="muted small">${esc(s.name)} · ${esc(c.status)}${c.lastRevised?" · Last revised in round "+c.revisedRound+" ("+fmtDate(c.lastRevised)+")":""}</div></div></div>`).join("")}</div>`
  :emptyState("No revision started")+`<p class="muted" style="text-align:center">Mark chapters In Progress or Done in Syllabus to revise them here.</p>`);
 }
-function markRevised(sid,cid){const c=state.subjects.find(s=>s.id===sid).chapters.find(c=>c.id===cid);
+function markRevised(sid,cid){const sub=state.subjects.find(s=>s.id===sid);if(!sub)return;const c=sub.chapters.find(c=>c.id===cid);if(!c)return;
  c.revisedRound=c.revisedRound===state.revisionRound?0:state.revisionRound;c.lastRevised=todayStr();save();render()}
 
 /* ---------- FLASHCARDS / QUIZ ---------- */
 let deckId=null,cardIdx=0,flipped=false,quiz=null;
 function curDeck(){return state.decks.find(d=>d.id===deckId)||state.decks[0]}
 function scrFlashcards(){
- const deck=curDeck();if(deck)deckId=deck.id;
+ const deck=curDeck();if(deck){deckId=deck.id;if(cardIdx>=deck.cards.length)cardIdx=Math.max(0,deck.cards.length-1)}
  let quizHtml="";
  if(quiz&&deck){
   const c=deck.cards[quiz.i];
@@ -837,7 +872,7 @@ function scrFlashcards(){
    <p><button onclick="startQuiz()">Practice again</button> <button class="secondary" onclick="quiz=null;render()">Close</button></p></div>`;
   else quizHtml=`<div class="card"><div class="muted">QUESTION ${quiz.i+1}/${deck.cards.length} · Score ${quiz.right}/${quiz.total}</div>
    <h2 style="margin-top:8px">${esc(c.q)}</h2>
-   ${quiz.opts.map(o=>`<button class="opt ${quiz.picked?o===c.a?"right":o===quiz.picked?"wrong":"":""}" onclick="quizPick('${esc(o).replace(/'/g,"\\'")}')">${esc(o)}</button>`).join("")}
+   ${quiz.opts.map((o,oi)=>`<button class="opt ${quiz.picked?o===c.a?"right":o===quiz.picked?"wrong":"":""}" onclick="quizPick(${oi})">${esc(o)}</button>`).join("")}
    ${quiz.picked?`<p class="muted">${quiz.picked===c.a?"You knew":"Correct answer: "+esc(c.a)}</p>
    <button onclick="quizNext()">Next</button>`:""}
    <p><button class="secondary small" onclick="quiz=null;render()">Quit</button></p></div>`;
@@ -895,9 +930,9 @@ function quizOpts(deck,c){let pool=[...(c.wrongs||[])];
 function startQuiz(){const deck=curDeck();
  if(!deck||deck.cards.length<2){toast("Add at least 2 cards (or wrong options) to start a quiz");return}
  quiz={i:0,right:0,total:0,picked:null,opts:quizOpts(deck,deck.cards[0])};render()}
-function quizPick(o){if(quiz.picked)return;const deck=curDeck(),c=deck.cards[quiz.i];
+function quizPick(oi){if(!quiz||quiz.picked)return;const o=quiz.opts[oi];const deck=curDeck(),c=deck.cards[quiz.i];if(!c)return;
  quiz.picked=o;quiz.total++;if(o===c.a)quiz.right++;render()}
-function quizNext(){const deck=curDeck();quiz.i++;quiz.picked=null;
+function quizNext(){if(!quiz)return;const deck=curDeck();if(!deck){quiz=null;render();return}quiz.i++;quiz.picked=null;
  if(quiz.i<deck.cards.length)quiz.opts=quizOpts(deck,deck.cards[quiz.i]);render()}
 
 /* ---------- EXAMS ---------- */
@@ -945,7 +980,7 @@ function examForm(e){
   if(e)Object.assign(e,data);else state.exams.push({id:uid(),tests:[],...data});
   save();render()});
 }
-function pinExam(id){const e=state.exams.find(x=>x.id===id);const was=e.pinned;
+function pinExam(id){const e=state.exams.find(x=>x.id===id);if(!e)return;const was=e.pinned;
  state.exams.forEach(x=>x.pinned=false);e.pinned=!was;save();render()}
 function delExam(id){const e=state.exams.find(x=>x.id===id);
  confirmBox("Delete exam?","It moves to the Recycle Bin and can be restored from Settings.",()=>{
@@ -968,7 +1003,7 @@ function scrResults(){
  <div class="grid"><div class="card"><div class="muted">Tests logged</div><div class="big">${state.results.length}</div></div>
  <div class="card"><div class="muted">Average · Best</div><div class="big">${avg}% · ${best}%</div></div></div>
  <div class="chiprow">${["All results",...new Set(state.results.map(r=>r.type))].map(t=>
-  `<button class="chip ${resultFilter===t?"on":""}" onclick="resultFilter='${esc(t).replace(/'/g,"\\'")}';render()">${esc(t)}</button>`).join("")}</div>
+  `<button class="chip ${resultFilter===t?"on":""}" onclick="resultFilter=this.dataset.v;render()" data-v="${esc(t)}">${esc(t)}</button>`).join("")}</div>
  <div class="card"><h2>Exam Results</h2>
  ${list.length?list.map(r=>{const p=Math.round(r.score/r.max*100);
   return `<div class="item"><div class="grow"><b>${esc(r.name)}</b>
@@ -1079,7 +1114,7 @@ function scrAttendance(){
  :emptyState("No check-ins yet")}</div>`;
 }
 function checkIn(){state.attendance.push({id:uid(),date:todayStr(),in:new Date().toTimeString().slice(0,5),out:""});save();render();toast("Checked in at "+fmtTime(new Date().toTimeString().slice(0,5)))}
-function checkOut(id){const a=state.attendance.find(x=>x.id===id);a.out=new Date().toTimeString().slice(0,5);save();render()}
+function checkOut(id){const a=state.attendance.find(x=>x.id===id)||state.attendance.find(x=>x.date===todayStr()&&!x.out);if(!a){toast("Check in first");return}a.out=new Date().toTimeString().slice(0,5);save();render()}
 function delCheckin(id){confirmBox("Delete this check-in?","",()=>{state.attendance=state.attendance.filter(a=>a.id!==id);save();render()})}
 
 /* ---------- TO-DO / REMINDERS ---------- */
@@ -1106,7 +1141,7 @@ function scrNotes(){
   (!noteSearch||(n.title+n.body).toLowerCase().includes(noteSearch.toLowerCase())));
  return backHead("Notes")+
  `<input placeholder="Search notes or categories" value="${esc(noteSearch)}" oninput="noteSearch=this.value;render();const i=document.querySelector('input');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
- <div class="chiprow">${cats.map(c=>`<button class="chip ${noteCat===c?"on":""}" onclick="noteCat='${esc(c).replace(/'/g,"\\'")}';render()">${esc(c)}</button>`).join("")}</div>
+ <div class="chiprow">${cats.map(c=>`<button class="chip ${noteCat===c?"on":""}" onclick="noteCat=this.dataset.v;render()" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>
  ${list.length?list.map(n=>`<div class="notecard" onclick="noteForm(state.notes.find(x=>x.id==='${n.id}'))">
   <div class="muted small">${esc(n.category||"Notes")}</div><h3 style="margin:6px 0">${esc(n.title)}</h3><div>${esc(n.body)}</div></div>`).join("")
  :emptyState(noteSearch?"Nothing matches":"No notes yet")}
@@ -1308,7 +1343,7 @@ function roundHtml(){
   return `<div class="card" style="text-align:center"><h2>Round complete!</h2>
   <div class="big">${round.right}/${round.length}</div>
   <p class="muted">Accuracy ${Math.round(round.right/round.length*100)}% · Solved in ${secs}s · Slips / skipped ${round.skips}</p>
-  <div class="row" style="justify-content:center"><button onclick="beginRound('${esc(round.workout)}','${round.level}',${round.length},${JSON.stringify(round.ops).replace(/"/g,"&quot;")})">Play again</button>
+  <div class="row" style="justify-content:center"><button onclick="beginRound(round.workout,round.level,round.length,round.ops)">Play again</button>
   <button class="secondary" onclick="round=null;render()">Close</button></div></div>`;
  }
  return `<div class="card" style="text-align:center">
@@ -1325,10 +1360,10 @@ function roundHtml(){
 function nextQ(){round.i++;round.q=genQ(round.ops[rnd(0,round.ops.length-1)],round.level);
  if(round.i>=round.length)saveRound();render();
  const el=$("ans");if(el)el.focus()}
-function answerRound(){const v=parseFloat($("ans").value);if(isNaN(v))return;
+function answerRound(){if(!round||!$("ans"))return;const v=parseFloat($("ans").value);if(isNaN(v)){toast("Enter your answer");return}
  if(v===round.q.ans){round.right++;round.feedback="Correct answer ✓"}else round.feedback="Correct answer: "+round.q.ans;
  nextQ()}
-function skipRound(){round.skips++;round.feedback="Skipped — answer was "+round.q.ans;nextQ()}
+function skipRound(){if(!round)return;round.skips++;round.feedback="Skipped — answer was "+round.q.ans;nextQ()}
 function saveRound(){const secs=Math.round((Date.now()-round.start)/1000);
  const prevBest=Math.max(0,...state.math.rounds.filter(r=>r.workout===round.workout).map(r=>r.right));
  state.math.rounds.unshift({id:uid(),workout:round.workout,level:round.level,total:round.length,
@@ -1378,10 +1413,11 @@ function gridHtml(){
  <p><button onclick="gridCheck()">Check answer</button>
  <button class="secondary" onclick="newGrid('${grid.level}')">Next puzzle</button></p></div>`;
 }
-function gridPut(v){if(grid.sel===null){toast("Tap a cell, then a number");return}
+function gridPut(v){if(!grid)return;if(grid.sel===null){toast("Tap a cell, then a number");return}
  grid.cells[grid.sel]=v;render()}
 function gridCheck(){
- if(grid.cells.some(v=>v===null)){toast("No grids solved on this level yet.");return}
+ if(!grid)return;
+ if(grid.cells.some(v=>v===null)){toast("Fill every cell first — target total "+grid.target);return}
  const ok=grid.cells.every((v,i)=>v===grid.sol[i]);
  if(ok){state.math.gridsSolved++;if(grid.level==="Expert")state.math.expertGridsSolved++;
   save();toast("Grid solver — solved!");checkBadges();grid=null;render()}
@@ -1395,7 +1431,7 @@ function duelHtml(){
  if(duel.scores[0]>=duel.target||duel.scores[1]>=duel.target)
   return `<div class="card" style="text-align:center"><h2>Player ${duel.scores[0]>duel.scores[1]?1:2} wins!</h2>
   <div class="big">${duel.scores[0]} – ${duel.scores[1]}</div>
-  <div class="row" style="justify-content:center"><button onclick="duel=null;render()">Rematch</button>
+  <div class="row" style="justify-content:center"><button onclick="duel={scores:[0,0],turn:0,q:genQ('Mixed','Medium'),target:5,feedback:''};render()">Rematch</button>
   <button class="secondary" onclick="duel=null;render()">End duel</button></div></div>`;
  return `<div class="card" style="text-align:center"><h2>Face-off</h2>
  <div class="row" style="justify-content:center"><span class="badge ${duel.turn===0?"lime":""}">Player 1 · ${duel.scores[0]}</span>
@@ -1408,7 +1444,7 @@ function duelHtml(){
  <p><button style="min-width:130px" onclick="duelAnswer()">Check answer</button>
  <button class="secondary" onclick="duel=null;render()">End duel</button></p></div>`;
 }
-function duelAnswer(){const v=parseFloat($("duelAns").value);if(isNaN(v))return;
+function duelAnswer(){if(!duel||!$("duelAns"))return;const v=parseFloat($("duelAns").value);if(isNaN(v)){toast("Enter your answer");return}
  if(v===duel.q.ans){duel.scores[duel.turn]++;duel.feedback="Correct answer ✓"}
  else duel.feedback="Correct answer: "+duel.q.ans;
  if(duel.scores[duel.turn]>=duel.target){state.math.duels++;save();checkBadges()}
@@ -1444,7 +1480,7 @@ function scrSettings(){
  <div class="card"><h2>Appearance</h2><div class="muted">Theme</div>
  <div class="chiprow">${[["system","System"],["light","Light"],["dark","Dark"]].map(([v,l])=>
   `<button class="chip ${s.theme===v?"on":""}" onclick="state.settings.theme='${v}';save();render()">${l}</button>`).join("")}</div>
- <p class="muted">System follows your phone's light / dark setting.</p></div>
+ <p class="muted">System — Follows your phone's light / dark setting.<br>Light is the default; Dark is easier on the eyes at night.</p></div>
  <div class="card"><h2>Notifications</h2>
  <p class="muted">${"Notification"in window?(Notification.permission==="granted"?"Notifications: On":Notification.permission==="denied"?"Notifications are blocked":"Turn on notifications"):"Notifications unavailable"}</p>
  <div class="row"><button class="secondary small" onclick="askNotifications()">Turn on notifications</button>
@@ -1527,7 +1563,7 @@ function testNotification(){if(!("Notification"in window)){toast("Notifications 
 /* ---------- Notification scheduler (web equivalent of alarms) ---------- */
 function schedulerTick(){
  const now=new Date(),hhmm=now.toTimeString().slice(0,5),ds=todayStr();
- const fired=JSON.parse(localStorage.getItem("apex_fired")||"{}");
+ let fired={};try{fired=JSON.parse(localStorage.getItem("apex_fired")||"{}")||{}}catch(e){fired={}}
  const fire=(key,title,body)=>{if(fired[key]===ds)return;fired[key]=ds;
   localStorage.setItem("apex_fired",JSON.stringify(fired));notify(title,body)};
  if(state.settings.morningSummary&&hhmm===state.settings.morningTime){
