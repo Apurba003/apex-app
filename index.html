@@ -125,13 +125,105 @@ const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2}
 function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",3400)}
 function emptyState(msg){return `<div class="empty"><img src="assets/noData.png" alt=""><p>${esc(msg)}</p></div>`}
 const SEED_SUBJECTS=[
-["Quant",["Percentage","Simplification","Approximation","Average","Simple Interest","Compound Interest","Partnership","Problems on Ages","Problems on Trains","Quadratic Equations","Probability","Data Sufficiency","Quantity Comparison","Advance DI","Bar Graph DI","Line Graph DI","Pie Chart DI","Caselet DI","Arithmetic DI","Logical DI","Missing DI","Radar / Web DI","Tabular DI"]],
-["Reasoning",["Puzzles","Advance Puzzle","Box Puzzles","Comparison Puzzles","Designation Based Puzzles","Blood Relation Based Puzzles","Mixed Variable Puzzles","Scheduling Puzzles","Month / Day / Year Puzzles","Circular Seating Arrangement","Linear Seating Arrangement","Square / Rectangular Seating","Parallel Row Seating","Circular (Inside / Outside Facing)","Uncertain Number of Persons","Syllogism","Inequalities","Coding-Decoding","Blood Relations","Direction Sense","Alphanumeric Series","Input-Output (Machine)","Data Sufficiency","Course of Action"]],
-["English",["Reading Comprehension","Cloze Test","Para Jumbles","Para Completion","Odd Sentence Out","Sentence Improvement","Sentence Rearrangement","Phrase Replacement","Word Swap","English Vocabulary","Grammar: Subject-Verb Agreement","Grammar: Tenses"]],
-["Banking Awareness",["History of Indian Banking","Types of Banks (PSB, Private, RRB, SFB, Payments Bank)","Monetary Policy (Repo, Reverse Repo, CRR, SLR)","Payment Systems (NEFT, RTGS, IMPS, UPI)","Banking Regulation Act, 1949","Negotiable Instruments Act","SEBI, NABARD, SIDBI, EXIM","Financial Inclusion","Government Schemes","Important Days & Themes"]],
-["Current Affairs",["Current Affairs (Weekly)","Daily News (last 6 months)","National Affairs","International Affairs","Obituaries"]],
-["Insurance",["Principles of Insurance","History of Insurance in India","Life Insurance Products","General (Non-Life) Insurance","Health Insurance","Reinsurance","Bancassurance","Govt Insurance Schemes (PMJJBY, PMSBY, Ayushman Bharat)"]],
-["Computer Awareness",["Computer Abbreviations","Generations of Computers","Memory (RAM, ROM, Cache)","Number System (Binary, Hex)","Networking (LAN, WAN, Topologies)","DBMS Basics","MS Word","MS Excel"]]];
+["Quant (Prelims)",[
+"Speed Maths: Tables 1-25","Speed Maths: Squares 1-40","Speed Maths: Cubes 1-20","Percentage to Fraction Conversion","Simplification","Approximation","BODMAS & Surds Basics",
+"Quadratic Equations","Number Series (Missing Number)","Wrong Number Series (Attempt Last)",
+"Ratio & Proportion","Percentage","Average","Mixture & Alligation","Partnership","Problems on Ages",
+"Profit & Loss","Discount","Simple Interest","Compound Interest","SI vs CI",
+"Time & Work","Work & Efficiency","Wages","Pipes & Cisterns",
+"Time, Speed & Distance","Relative Speed","Boats & Streams","Problems on Trains","Circular Motion / Race",
+"Mensuration 2D (Area & Perimeter)","Mensuration 3D (Volume & Surface Area)",
+"LCM & HCF","Divisibility Rules","Number System Basics","Probability (Basic)","Permutation & Combination (Basic)",
+"Data Sufficiency (Quant)","Quantity Comparison (Q1 vs Q2)",
+"DI: Tabular DI","DI: Bar Graph DI","DI: Line Graph DI","DI: Pie Chart DI","DI: Caselet DI","DI: Missing DI","DI: Mixed Graph DI","DI: Radar / Web DI",
+"Arithmetic Round 1 (Kaushik Sir Playlist)","Arithmetic Round 2","Arithmetic Round 3","Playlist Second Pass (Self Try)","Kaushik Sir PDF Questions","Kaushik Sir Mixed Questions"]],
+["Quant (Mains)",[
+"Number System: Divisibility & Remainders","Number System: HCF & LCM (Advanced)","Number System: Unit Digit & Last Digits","Number System: Factorial & Number of Zeroes","Number System: Surds & Indices","Number System: Logarithm","Number System (Harshal)",
+"Algebra: Identities","Algebra: Linear Equations","Quadratic Equations (Advanced)","Algebra: Inequalities","AP, GP & HP","Algebra (Kaushik Sir)","Algebra (Harshal)",
+"Permutation & Combination (Advanced)","Probability (Advanced)",
+"Mains DI: Arithmetic DI","Mains DI: Logical DI","Mains DI: Advance DI","Mains DI: Caselet (Advanced)","Mains DI: Missing DI (Advanced)","Mains DI: Radar / Web DI (Advanced)","Mains DI (Kaushik Sir)","Mains DI (Harshal)",
+"Mains Arithmetic: Ratio, Percentage & Average","Mains Arithmetic: Profit & Loss","Mains Arithmetic: SI & CI","Mains Arithmetic: Time & Work","Mains Arithmetic: Time, Speed & Distance","Mains Arithmetic: Mixture & Partnership","Mains Arithmetic: Mensuration","Mains Arithmetic (Kaushik Sir)","Mains Arithmetic (Harshal)",
+"Data Sufficiency (Mains)","Quantity Comparison (Mains)","Harshal Questions with Kaushik Sir Method"]],
+["Reasoning",[
+"Puzzle-Making Trick (Saurav Sir)","Puzzles (Basic)","Advance Puzzle","Floor Based Puzzles","Box Puzzles","Comparison Puzzles","Designation Based Puzzles","Blood Relation Based Puzzles","Mixed Variable Puzzles","Scheduling Puzzles","Month / Day / Year Puzzles","Normal Puzzle Practice",
+"Circular Seating Arrangement","Linear Seating Arrangement","Square / Rectangular Seating","Parallel Row Seating","Circular (Inside / Outside Facing)","Uncertain Number of Persons",
+"Syllogism","Inequalities (Direct)","Coded Inequalities","Coding-Decoding","Coded Coding-Decoding","Blood Relations","Coded Blood Relations","Direction Sense","Order & Ranking",
+"Alphanumeric Series","Alphabet Test","Letter Series","Number Series (Reasoning)","Odd One Out","Analogy & Classification","Word Formation",
+"Data Sufficiency (Reasoning)","Input-Output (Machine) (Attempt Last)","Machine Input-Output (Learn Last)",
+"Critical Reasoning: Assumption","Critical Reasoning: Inference","Critical Reasoning: Conclusion","Critical Reasoning: Strengthen & Weaken","Critical Reasoning: Cause & Effect","Course of Action","Statement & Argument","Passage Based Inference","Decision Making","Analytical Reasoning",
+"Last 5 Years Puzzles (Sanjay Sir)","Sanjay Sir PYQ","Art of Reasoning Zero to Hero (Prelims + Mains)","One Shot Reasoning Revision"]],
+["English",[
+"Adda247 Zero to Hero (English)","120 Rules of Grammar (Nimisha Bansal)","300 Concepts (Varun Chitra Sir)",
+"Grammar: Noun","Grammar: Pronoun","Grammar: Verb","Grammar: Adverb","Grammar: Adjective","Grammar: Preposition","Grammar: Conjunction","Grammar: Articles","Grammar: Determiners",
+"Grammar: Subject-Verb Agreement","Grammar: Tenses","Grammar: Modal Verbs","Grammar: Voice (Active / Passive)","Grammar: Narration (Direct / Indirect)","Grammar: Question Tags","Grammar: Conditional Sentences","Grammar: Parallelism","Grammar: Modifiers","Grammar: Degrees of Comparison","Grammar: Phrasal Verbs",
+"Reading Comprehension","Cloze Test","Para Jumbles (Attempt Last)","Para Completion","Odd Sentence Out","Sentence Improvement","Sentence Rearrangement","Phrase Replacement","Word Swap","Connector Based Questions","Word Usage",
+"Error Detection","English Vocabulary","Synonyms & Antonyms","Idioms & Phrases","One Word Substitution","Spelling Errors","Fill in the Blanks"]],
+["Descriptive (English)",[
+"Email Writing (Varun Sir)","Formal Email Practice","Essay: Universal Format","Essay: Banking & Economy Topics","Essay: Social Issues Topics","Descriptive Practice (IBPS PO)","Descriptive Practice (SBI PO)"]],
+["GA / Current Affairs",[
+"Current Affairs (Weekly PDF)","Yellow AI Quiz (Next Day)","CA Mock Drill / AI Pro (Kapil Kathpal)","Daily Current Affairs","Current Affairs: Last 3-4 Months","Current Affairs: Last 6 Months",
+"National Affairs","International Affairs","Awards & Honours","Sports News","Books & Authors","Appointments","Obituaries","Government Schemes (Current)","Summits & Conferences","Defence News","Science & Technology News","Economy & Banking News",
+"Static: Important Rivers","Static: Important Lakes","Static: Union Ministries & Ministers","Static: Wildlife Sanctuaries","Static: Wildlife Sanctuaries (North-East)","Static: Tiger Reserves","Static: Tiger Reserves (North-East)","Static: National Parks","Static: Heads of Important Organisations","Static: Heads (North-East)","Static: Digits of Codes (Aadhaar, PAN, Bhu-Aadhaar)","Static: Important Days (PYQ Dates)","Static: Capitals & Currencies","Static: Dams & Power Projects","Static: Airports, Ports & Stadiums"]],
+["Banking Awareness",[
+"Banking Awareness (Kapil Kathpal) First Round","History of Indian Banking","Reserve Bank of India (RBI)","Monetary Policy (Repo, Reverse Repo, CRR, SLR)","Types of Banks (PSB, Private, RRB, SFB, Payments Bank)","Regional Rural Banks (RRB)","Small Finance Banks & Payments Banks","Co-operative Banks","NBFC",
+"SEBI, NABARD, SIDBI, EXIM","NHB, IRDAI & PFRDA","Payment Systems (NEFT, RTGS, IMPS, UPI)","Cards (Debit, Credit, Prepaid)","KYC & AML","Basel Norms","NPA & SARFAESI","Priority Sector Lending",
+"Financial Inclusion","Jan Dhan & MUDRA","Government Schemes (Banking)","Banking Regulation Act, 1949","Negotiable Instruments Act","Cheques & Demand Drafts","Types of Bank Accounts","Loans & Advances","Interest Rates & Charges",
+"Inflation, GDP & Economic Terms","Money Market & Capital Market","Budget & Economic Survey Terms","Digital Banking & Fintech","Important Banking Days & Themes","Important Days & Themes"]],
+["Insurance",[
+"Principles of Insurance","History of Insurance in India","Life Insurance Products","General (Non-Life) Insurance","Health Insurance","Reinsurance","Bancassurance","Govt Insurance Schemes (PMJJBY, PMSBY, Ayushman Bharat)","IRDAI & Insurance Regulation"]],
+["Computer Awareness",[
+"Computer Fundamentals (SSC PDF)","Generations of Computers","Computer Hardware","Input & Output Devices","Memory (RAM, ROM, Cache)","Storage Devices","CPU & Microprocessor","Number System (Binary, Hex)","Boolean Logic & Logic Gates",
+"Operating System","Windows Basics","MS Word","MS Excel","MS PowerPoint","MS Access & Database Basics","DBMS Basics","SQL Basics",
+"Internet Basics","Web Browser & Search Engine","Email Basics","Networking (LAN, WAN, Topologies)","Network Protocols & OSI Model","Cyber Security","Virus, Malware & Antivirus",
+"Programming Languages Basics","Keyboard Shortcuts","Computer Abbreviations","Cloud Computing Basics","Mobile & Digital Technology Basics"]],
+["Mocks & PYQ",[
+"Testbook Mocks (Memory Based)","Oliveboard Mocks","Guidely Mocks","Sectional Mock: Quant","Sectional Mock: Reasoning","Sectional Mock: English","Prelims Full Mock","Mains Full Mock",
+"PYQ: SBI PO","PYQ: IBPS PO","PYQ: SBI Clerk","PYQ: IBPS Clerk","PYQ: RRB Clerk","Mock Analysis & Weak Chapter Redo"]]];
+/* Old subject/chapter names -> new banking syllabus names (progress merge) */
+const SYL_SUBJECT_ALIAS={"quant":"Quant (Prelims)","current affairs":"GA / Current Affairs","computer":"Computer Awareness"};
+const SYL_CHAPTER_ALIAS={
+"Quant (Prelims)":{"advance di":["Quant (Mains)","Mains DI: Advance DI"],"arithmetic di":["Quant (Mains)","Mains DI: Arithmetic DI"],"logical di":["Quant (Mains)","Mains DI: Logical DI"],"bar graph di":[null,"DI: Bar Graph DI"],"line graph di":[null,"DI: Line Graph DI"],"pie chart di":[null,"DI: Pie Chart DI"],"caselet di":[null,"DI: Caselet DI"],"missing di":[null,"DI: Missing DI"],"radar / web di":[null,"DI: Radar / Web DI"],"tabular di":[null,"DI: Tabular DI"],"data sufficiency":[null,"Data Sufficiency (Quant)"],"quantity comparison":[null,"Quantity Comparison (Q1 vs Q2)"],"probability":[null,"Probability (Basic)"]},
+"Reasoning":{"input-output (machine)":[null,"Input-Output (Machine) (Attempt Last)"],"data sufficiency":[null,"Data Sufficiency (Reasoning)"],"inequalities":[null,"Inequalities (Direct)"]},
+"GA / Current Affairs":{"current affairs (weekly)":[null,"Current Affairs (Weekly PDF)"],"daily news (last 6 months)":[null,"Current Affairs: Last 6 Months"]}};
+function mergeBankingSyllabus(s){
+ if(!Array.isArray(s.subjects))s.subjects=[];
+ const byName={};s.subjects.forEach(sub=>{byName[(sub.name||"").toLowerCase()]=sub});
+ // rename aliased subjects, merging into target if it already exists
+ Object.keys(SYL_SUBJECT_ALIAS).forEach(old=>{
+  const sub=byName[old];if(!sub)return;const target=SYL_SUBJECT_ALIAS[old];const exist=byName[target.toLowerCase()];
+  if(exist&&exist!==sub){(sub.chapters||[]).forEach(c=>{if(!exist.chapters.some(x=>(x.name||"").toLowerCase()===(c.name||"").toLowerCase()))exist.chapters.push(c)});
+   s.subjects=s.subjects.filter(x=>x!==sub);delete byName[old];}
+  else{sub.name=target;delete byName[old];byName[target.toLowerCase()]=sub;}
+ });
+ // add every seed subject/chapter that is missing; existing chapters keep status/weak/rounds
+ SEED_SUBJECTS.forEach(([name,chs])=>{
+  let sub=byName[name.toLowerCase()];
+  if(!sub){sub={id:uid(),name,weak:false,chapters:[]};s.subjects.push(sub);byName[name.toLowerCase()]=sub}
+  if(!Array.isArray(sub.chapters))sub.chapters=[];
+  chs.forEach(n=>{if(!sub.chapters.some(c=>(c.name||"").toLowerCase()===n.toLowerCase()))
+   sub.chapters.push({id:uid(),name:n,status:"Not Started",weak:false,revisedRound:0,lastRevised:""})});
+ });
+ // move aliased old chapters onto their new chapter, carrying progress
+ Object.keys(SYL_CHAPTER_ALIAS).forEach(subName=>{
+  const sub=byName[subName.toLowerCase()];if(!sub)return;
+  Object.keys(SYL_CHAPTER_ALIAS[subName]).forEach(oldName=>{
+   const idx=sub.chapters.findIndex(c=>(c.name||"").toLowerCase()===oldName);if(idx<0)return;
+   const old=sub.chapters[idx];const [tSub,tName]=SYL_CHAPTER_ALIAS[subName][oldName];
+   const target=tSub?byName[tSub.toLowerCase()]:sub;if(!target)return;
+   const dest=target.chapters.find(c=>(c.name||"").toLowerCase()===tName.toLowerCase());
+   if(dest&&dest!==old){
+    if(old.status&&old.status!=="Not Started")dest.status=old.status;
+    if(old.weak)dest.weak=true;
+    if((old.revisedRound||0)>(dest.revisedRound||0)){dest.revisedRound=old.revisedRound;dest.lastRevised=old.lastRevised||dest.lastRevised}
+    sub.chapters.splice(idx,1);
+   }else if(!dest){old.name=tName;if(target!==sub){sub.chapters.splice(idx,1);target.chapters.push(old)}}
+  });
+ });
+ // order: seed subjects first (in seed order), user-added subjects after
+ const order={};SEED_SUBJECTS.forEach(([n],i)=>order[n.toLowerCase()]=i);
+ s.subjects.sort((a,b)=>((order[(a.name||"").toLowerCase()]??99)-(order[(b.name||"").toLowerCase()]??99)));
+ s.syllabusSeedV=2;
+}
 const SEED_CARDS=[
 ["CRR stands for?","Cash Reserve Ratio",["Capital Reserve Ratio","Credit Reserve Ratio","Cash Recovery Rate"]],
 ["KYC stands for?","Know Your Customer",["Know Your Credit","Keep Your Cash"]],
@@ -156,7 +248,7 @@ function defaultState(){return{
  settings:{theme:"dark",autoSync:true,notifPlan:true,notifTasks:true,notifBreak:true,morningSummary:true,morningTime:"06:30",dailyReminder:true,dailyReminderTime:"07:00",pomo:{focus:25,short:5,long:15,longAfter:4,autoBreak:true,vibration:true,keySounds:false}},
  tasks:[],notes:[],albums:[],photos:[],planSlots:[],timetable:[],
  subjects:SEED_SUBJECTS.map(([name,chs])=>({id:uid(),name,weak:false,chapters:chs.map(n=>({id:uid(),name:n,status:"Not Started",weak:false,revisedRound:0,lastRevised:""}))})),
- revisionRound:1,
+ revisionRound:1,syllabusSeedV:2,
  decks:[{id:uid(),name:"Banking GA Notes",cards:SEED_CARDS.map(([q,a,w])=>({id:uid(),q,a,wrongs:w}))}],
  exams:[],results:[],accounts:[],records:[],focusLog:[],attendance:[],
  math:{rounds:[],custom:[],tricksPractised:[],gridsSolved:0,expertGridsSolved:0,duels:0},
@@ -176,6 +268,7 @@ function normalize(raw){
  if(raw&&typeof raw.notes==="string"&&raw.notes.trim())
    s.notes=[{id:uid(),title:"Notes",body:raw.notes,category:"Notes",albumId:"",ts:Date.now()}];
  (s.subjects||[]).forEach(sub=>{(sub.chapters||[]).forEach(c=>{if(!c.status)c.status=c.done?"Done":"Not Started"})});
+ if(!raw||!raw.syllabusSeedV||raw.syllabusSeedV<2)mergeBankingSyllabus(s);
  (s.exams||[]).forEach(e=>{e.type=e.type||"General";e.kind=e.kind||"exact";e.tests=e.tests||[]});
  ["tasks","notes","albums","photos","planSlots","timetable","decks","exams","results","accounts","records","focusLog","attendance","recycle"].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
  if(!s.bankPlan||typeof s.bankPlan!=="object")s.bankPlan={v:1,seeded:{},deleted:{}};
@@ -352,12 +445,12 @@ function bankSlotsFor(ds){
  const ph=bankPhase(ds);if(!ph)return[];
  const t=bankTopics(ds),dow=new Date(ds+"T00:00:00").getDay();
  const S=(start,end,title,subject,priority)=>({id:"bank-"+ds+"-"+start.replace(":",""),date:ds,start,end,title,subject:subject||"",priority:priority||"High",status:"Pending",bank:true});
- if(ds==="2026-12-31")return[
-  S("07:00","08:00","Sectional Test: Quant (Step 1)","Quant"),
-  S("08:10","09:10","Sectional Test: Reasoning","Reasoning"),
-  S("09:20","10:20","Sectional Test: English","English"),
-  S("10:30","11:30","Sectional analysis: wrong/skipped ka reason likho",""),
-  S("11:30","12:00","GA: Static 2 revision + Banking Awareness","Current Affairs")];
+ if(ds==="2026-12-31")return[ /* CWC Junior Executive exam day, Agartala — no study slots */
+  S("07:30","08:15","CWC Exam Day: call letter (photo laga hua) + original photo ID + ID photocopy check karke bag ready karo",""),
+  S("08:55","10:30","Train: Belonia se Agartala (DMU 75689, timing 30 Dec ko phir confirm hogi)",""),
+  S("10:30","11:30","Agartala station se auto: TripuraInfo.com, VIP Road, Lichu Bagan (Music College ke paas)",""),
+  S("12:45","13:00","Venue par pahunchna hai — reporting 1:00 PM, gate 1:30 PM band",""),
+  S("13:00","17:00","CWC Junior Executive (General) — reporting ke baad exam, 200 MCQ + Descriptive, total 3 ghante","")];
  if(dow===6){ /* Saturday */
   const mock=ds<"2027-01-29"?"Sectional Mock (Testbook, memory-based)":ds>="2027-03-19"?"Full Mock 1: Testbook (memory-based)":"Full Mock (Testbook, memory-based)";
   return[S("07:00","09:00",mock,""),
@@ -393,6 +486,12 @@ function bankSlotsFor(ds){
 function materializeBankDay(ds){
  if(!bankPhase(ds))return;
  if(!state.bankPlan)state.bankPlan={v:1,seeded:{},deleted:{}};
+ /* 31 Dec 2026 is CWC exam day: replace any earlier sectional-test slots once */
+ if(ds==="2026-12-31"&&!state.bankPlan.cwcExamDayFix){
+  state.planSlots=state.planSlots.filter(s=>!(s.bank&&s.date===ds));
+  delete state.bankPlan.seeded[ds];
+  state.bankPlan.cwcExamDayFix=1;
+ }
  if(state.bankPlan.seeded[ds])return;
  bankSlotsFor(ds).forEach(s=>{
   if(state.bankPlan.deleted[s.id])return;
@@ -630,22 +729,25 @@ function pomoSettings(){const p=state.settings.pomo;
 /* ---------- SYLLABUS ---------- */
 let sylSearch="";
 function scrSyllabus(){
- const list=state.subjects.filter(s=>s.name.toLowerCase().includes(sylSearch.toLowerCase()));
- return head("Syllabus","Syllabus Completion "+syllabusPct()+"%")+
- `<input placeholder="Search subjects" value="${esc(sylSearch)}" oninput="sylSearch=this.value;render();const i=document.querySelector('input');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+ const q=sylSearch.trim().toLowerCase();
+ const list=state.subjects.map(s=>({s,chs:(!q||s.name.toLowerCase().includes(q))?s.chapters:s.chapters.filter(c=>c.name.toLowerCase().includes(q))}))
+  .filter(x=>x.chs.length||!q);
+ const totalCh=state.subjects.reduce((n,s)=>n+s.chapters.length,0);
+ return head("Syllabus","Syllabus Completion "+syllabusPct()+"% · "+totalCh+" chapters")+
+ `<input placeholder="Search subjects or chapters" value="${esc(sylSearch)}" oninput="sylSearch=this.value;render();const i=document.querySelector('input');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
  <div style="height:12px"></div>
  <div class="card"><div class="row"><b class="grow">Overall Progress</b><span class="badge lime">${syllabusPct()}%</span></div>
  <div class="progress"><i style="width:${syllabusPct()}%"></i></div>
  <div class="row"><button class="secondary small" onclick="go('revision')">Revision</button>
  <button class="secondary small" onclick="reorderSubjects()">Reorder Subjects</button>
  <button class="secondary small" onclick="markCompleted()">Mark Completed Subjects</button></div></div>`+
- (list.length?list.map(s=>{
+ (list.length?list.map(({s,chs})=>{
   const t=s.chapters.length,d=s.chapters.filter(c=>c.status==="Done").length,p=t?Math.round(d/t*100):0;
   return `<div class="card"><div class="row"><h2 class="grow">${esc(s.name)} ${s.weak?'<span class="badge red">Weak</span>':""}</h2>
   <span class="badge">${d}/${t} · ${p}%</span>
   <button class="secondary small" onclick="subjectOptions('${s.id}')">Subject options</button></div>
   <div class="progress"><i style="width:${p}%"></i></div>
-  ${s.chapters.length?s.chapters.map(c=>`<div class="item">
+  ${chs.length?chs.map(c=>`<div class="item">
    <button class="circle ${c.status==="Done"?"done":""}" onclick="cycleChapter('${s.id}','${c.id}')">${c.status==="Done"?"✓":c.status==="In Progress"?"◐":""}</button>
    <div class="grow"><span class="${c.status==="Done"?"doneText":""}">${esc(c.name)}</span>
    <div class="muted small">${esc(c.status)}${c.weak?" · Weak":""}${c.lastRevised?" · Last revised in round "+c.revisedRound:""}</div></div>
