@@ -103,6 +103,15 @@ html[data-theme=light] .sheet{background:var(--card)}
 #syncPill{font-size:11px;padding:6px 10px;border-radius:999px;background:#2a2a2a;color:var(--muted)}
 #syncPill.ok{color:var(--lime)}#syncPill.err{color:#ff7a6e}
 hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.remgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.remcell{background:var(--card2);border-radius:12px;padding:12px 6px;text-align:center}
+.remcell b{display:block;font-size:17px}.remcell span{color:var(--muted);font-size:12px}
+.remrow{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px;align-items:center;padding:11px 0;border-top:1px solid var(--line);text-align:center}
+.remrow.head{color:var(--muted);font-size:12px;font-weight:700;border-top:0}
+.tblpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;margin:10px 0}
+.tblpick button{padding:10px 0}
+.anarow{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.anarow:first-of-type{border-top:0}
 </style>
 </head>
 <body>
@@ -1251,7 +1260,7 @@ function scrAchievements(){
 /* ---------- MATH / GAMES ---------- */
 const WORKOUTS=["Addition","Subtraction","Multiplication","Division","Percentages","Squares","Mixed"];
 const LEVELS=["Easy","Medium","Hard","Expert"];
-let mathTab="Workouts",round=null,grid=null,duel=null,tableN=7,tableHide=true;
+let mathTab="Workouts",round=null,grid=null,duel=null,tableN=7,tableHide=true,rememberTable=7,analysisId=null;
 function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
 function genQ(op,level){
  const m={Easy:1,Medium:2,Hard:3,Expert:4}[level]||1;
@@ -1266,7 +1275,7 @@ function genQ(op,level){
  return{text,ans,op};
 }
 function scrMath(){
- const tabs=["Workouts","Daily Practice","Mental math tricks","Multiplication Tables","Math Grid","Duel","Math stats"];
+ const tabs=["Workouts","Remember","Daily Practice","Mental math tricks","Multiplication Tables","Math Grid","Duel","Math stats"];
  let body="";
  if(round)body=roundHtml();
  else if(mathTab==="Workouts")body=`
@@ -1278,6 +1287,7 @@ function scrMath(){
    <button class="del" onclick="state.math.custom=state.math.custom.filter(x=>x.id!=='${c.id}');save();render()">✕</button></div>`).join("")
   :emptyState("No rounds yet")}
   <p><button class="secondary" onclick="customWorkoutForm()">New workout</button></p>`;
+ else if(mathTab==="Remember")body=rememberHtml();
  else if(mathTab==="Daily Practice")body=`<div class="card" style="text-align:center">
   <h2>Daily Practice</h2><p class="muted">A fresh set of 10 every day. 5 minutes.</p>
   <button onclick="beginRound('Daily Practice','Medium',10,['Mixed'])">Do a Daily Practice</button></div>`;
@@ -1298,7 +1308,42 @@ function scrMath(){
  else if(mathTab==="Duel")body=duelHtml();
  else body=mathStatsHtml();
  return backHead("Math")+
- `<div class="chiprow">${tabs.map(t=>`<button class="chip ${mathTab===t?"on":""}" onclick="mathTab='${t}';round=null;render()">${t}</button>`).join("")}</div>`+body;
+ `<div class="chiprow">${tabs.map(t=>`<button class="chip ${mathTab===t?"on":""}" onclick="mathTab='${t}';round=null;analysisId=null;render()">${t}</button>`).join("")}</div>`+body;
+}
+
+/* Remember: squares 1-30, cubes 1-20, % -> fraction -> mixed/decimal value, tables 1-30 */
+const PCT_FRACTIONS=[[1,100],[1,50],[1,25],[1,20],[1,16],[1,12],[1,10],[1,8],[1,7],[1,6],[1,5],[1,4],[3,10],[1,3],[3,8],[2,5],[1,2],[3,5],[5,8],[2,3],[7,10],[3,4],[4,5],[5,6],[7,8],[9,10],[1,1],[5,4],[3,2],[2,1]];
+function pctText(n,d){const v=n/d*100;return (Math.round(v*100)/100).toString().replace(/(\.\d*?)0+$/,"$1").replace(/\.$/,"")+"%"}
+function mixedText(n,d){const whole=Math.floor(n/d),rem=n%d;const dec=(Math.round(n/d*10000)/10000).toString();
+ if(rem===0)return dec; if(whole>0)return whole+" "+rem+"/"+d+" ("+dec+")"; return dec}
+function rememberHtml(){
+ const sq=[...Array(30)].map((_,i)=>{const n=i+1;return `<div class="remcell"><span>${n}²</span><b>${n*n}</b></div>`}).join("");
+ const cu=[...Array(20)].map((_,i)=>{const n=i+1;return `<div class="remcell"><span>${n}³</span><b>${n*n*n}</b></div>`}).join("");
+ const pct=PCT_FRACTIONS.map(([n,d])=>`<div class="remrow"><b>${pctText(n,d)}</b><span>${n}/${d}</span><span>${mixedText(n,d)}</span></div>`).join("");
+ const pick=[...Array(30)].map((_,i)=>{const n=i+1;return `<button class="${rememberTable===n?"":"secondary"}" onclick="rememberTable=${n};render()">${n}</button>`}).join("");
+ const tbl=[...Array(20)].map((_,i)=>`<div class="item"><span class="grow">${rememberTable} × ${i+1} =</span><b>${rememberTable*(i+1)}</b></div>`).join("");
+ return `<div class="card"><h2>Squares 1–30</h2><div class="remgrid">${sq}</div></div>
+ <div class="card"><h2>Cubes 1–20</h2><div class="remgrid">${cu}</div></div>
+ <div class="card"><h2>Percentage → Fraction → Mixed value</h2>
+ <p class="muted">Pehle % yaad karo, phir uska fraction, phir mixed / decimal value — isi order mein yaad karne mein asani hogi.</p>
+ <div class="remrow head"><span>%</span><span>Fraction</span><span>Mixed value</span></div>${pct}</div>
+ <div class="card"><h2>Tables 1–30</h2><p class="muted">Table number chuno (1 se 30 tak):</p>
+ <div class="tblpick">${pick}</div><h3>Table of ${rememberTable}</h3>${tbl}</div>`;
+}
+/* Workout analysis: har question sahi / galat / skipped */
+function analysisHtml(history,summary){
+ if(!history||!history.length)return `<div class="card"><h2>Analysis</h2><p class="muted">Is round ka question-wise analysis saved nahi hai (purana round hai).</p></div>`;
+ const right=history.filter(h=>h.status==="right").length,
+       wrong=history.filter(h=>h.status==="wrong").length,
+       skipped=history.filter(h=>h.status==="skipped").length;
+ const rows=history.map((h,i)=>{
+  const badge=h.status==="right"?`<span class="badge lime">✓ Sahi</span>`
+   :h.status==="wrong"?`<span class="badge red">✗ Galat</span>`:`<span class="badge">Skipped</span>`;
+  const yours=h.status==="skipped"?"— (skip kiya)":esc(h.your);
+  return `<div class="anarow"><div class="grow"><b>Q${i+1}. ${esc(h.text)} = ?</b>
+   <div class="muted small">Tumhara answer: <b>${yours}</b> · Sahi answer: <b>${esc(h.correct)}</b>${h.op?` · ${esc(h.op)}`:""}</div></div>${badge}</div>`}).join("");
+ return `<div class="card"><h2>Analysis — kaun sa sahi, kaun sa galat</h2>
+ <p class="muted">${summary?esc(summary)+" · ":""}✓ Sahi ${right} · ✗ Galat ${wrong} · Skipped ${skipped} · Total ${history.length}</p>${rows}</div>`;
 }
 const TRICKS=[
 ["Make a ten","Move a little from one number to the other so one of them becomes a round ten."],
@@ -1339,17 +1384,19 @@ function customWorkoutForm(){
   save();render();toast("Mix the operations you want, pick a level and length, and save it.")},"Save");
 }
 function beginRound(workout,level,length,ops){
- round={workout,level,length,ops,i:0,right:0,skips:0,start:Date.now(),q:genQ(ops[rnd(0,ops.length-1)],level),feedback:""};
+ round={workout,level,length,ops,i:0,right:0,skips:0,start:Date.now(),q:genQ(ops[rnd(0,ops.length-1)],level),feedback:"",history:[]};
  render();
 }
 function roundHtml(){
  if(round.i>=round.length){
   const secs=Math.round((Date.now()-round.start)/1000);
+  const wrong=round.history.filter(h=>h.status==="wrong").length;
   return `<div class="card" style="text-align:center"><h2>Round complete!</h2>
   <div class="big">${round.right}/${round.length}</div>
-  <p class="muted">Accuracy ${Math.round(round.right/round.length*100)}% · Solved in ${secs}s · Slips / skipped ${round.skips}</p>
+  <p class="muted">Accuracy ${Math.round(round.right/round.length*100)}% · Solved in ${secs}s · ✓ Sahi ${round.right} · ✗ Galat ${wrong} · Skipped ${round.skips}</p>
   <div class="row" style="justify-content:center"><button onclick="beginRound(round.workout,round.level,round.length,round.ops)">Play again</button>
-  <button class="secondary" onclick="round=null;render()">Close</button></div></div>`;
+  <button class="secondary" onclick="round=null;render()">Close</button></div></div>`
+  +analysisHtml(round.history,round.workout+" · "+round.level);
  }
  return `<div class="card" style="text-align:center">
  <div class="muted">${esc(round.workout)} · ${esc(round.level)} · Question ${round.i+1}/${round.length} · Answers right ${round.right}</div>
@@ -1366,16 +1413,26 @@ function nextQ(){round.i++;round.q=genQ(round.ops[rnd(0,round.ops.length-1)],rou
  if(round.i>=round.length)saveRound();render();
  const el=$("ans");if(el)el.focus()}
 function answerRound(){if(!round||!$("ans"))return;const v=parseFloat($("ans").value);if(isNaN(v)){toast("Enter your answer");return}
- if(v===round.q.ans){round.right++;round.feedback="Correct answer ✓"}else round.feedback="Correct answer: "+round.q.ans;
+ const ok=v===round.q.ans;
+ round.history.push({text:round.q.text,op:round.q.op||"",your:v,correct:round.q.ans,status:ok?"right":"wrong"});
+ if(ok){round.right++;round.feedback="Correct answer ✓"}else round.feedback="Galat ✗ — Correct answer: "+round.q.ans;
  nextQ()}
-function skipRound(){if(!round)return;round.skips++;round.feedback="Skipped — answer was "+round.q.ans;nextQ()}
+function skipRound(){if(!round)return;round.skips++;
+ round.history.push({text:round.q.text,op:round.q.op||"",your:null,correct:round.q.ans,status:"skipped"});
+ round.feedback="Skipped — answer was "+round.q.ans;nextQ()}
 function saveRound(){const secs=Math.round((Date.now()-round.start)/1000);
  const prevBest=Math.max(0,...state.math.rounds.filter(r=>r.workout===round.workout).map(r=>r.right));
  state.math.rounds.unshift({id:uid(),workout:round.workout,level:round.level,total:round.length,
-  right:round.right,skips:round.skips,seconds:secs,ts:Date.now()});
+  right:round.right,skips:round.skips,seconds:secs,ts:Date.now(),history:round.history});
  save();if(round.right>prevBest&&prevBest>0)toast("New high score!");checkBadges()}
 function mathStatsHtml(){
  const r=state.math.rounds;
+ if(analysisId){const sel=r.find(x=>x.id===analysisId);
+  if(sel)return `<p><button class="secondary small" onclick="analysisId=null;render()">← Back to Math stats</button></p>`
+   +`<div class="card" style="text-align:center"><h2>${esc(sel.workout)} · ${esc(sel.level)}</h2>
+   <div class="big">${sel.right}/${sel.total}</div>
+   <p class="muted">Accuracy ${Math.round(sel.right/Math.max(1,sel.total)*100)}% · ${sel.seconds}s · Skipped ${sel.skips||0}</p></div>`
+   +analysisHtml(sel.history,sel.workout+" · "+sel.level);}
  if(!r.length)return emptyState("No rounds yet")+`<p class="muted" style="text-align:center">Finish a workout and your speed, accuracy and best times show up here.</p>`;
  const top=[...r].sort((a,b)=>b.right/b.total-a.right/a.total||a.seconds-b.seconds).slice(0,3);
  const bestTimes={};r.filter(x=>x.skips===0).forEach(x=>{const k=x.workout+" · "+x.level+" · "+x.total;
@@ -1387,8 +1444,9 @@ function mathStatsHtml(){
  <span>${x.right}/${x.total} · ${x.seconds}s</span></div>`).join("")}
  <h3>Best times</h3><p class="muted">Fastest clean round per workout, level and length (kept on this device)</p>
  ${Object.entries(bestTimes).map(([k,v])=>`<div class="item"><span class="grow">${esc(k)}</span><b>${v}s</b></div>`).join("")||emptyState("Finish a round without skipping to set one.")}
- <h3>Recent rounds</h3>${r.slice(0,15).map(x=>`<div class="item"><div class="grow"><b>${esc(x.workout)}</b>
- <div class="muted small">${esc(x.level)} · ${new Date(x.ts).toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</div></div>
+ <h3>Recent rounds</h3><p class="muted small">Kisi round par tap karo — question-wise analysis dikhega (kaun sa sahi, kaun sa galat).</p>
+ ${r.slice(0,15).map(x=>`<div class="item" style="cursor:pointer" onclick="analysisId='${x.id}';render()"><div class="grow"><b>${esc(x.workout)}</b>
+ <div class="muted small">${esc(x.level)} · ${new Date(x.ts).toLocaleDateString("en-IN",{day:"numeric",month:"short"})}${x.history?" · Analysis ›":""}</div></div>
  <span>${x.right}/${x.total} · ${x.seconds}s</span></div>`).join("")}
  <p><button class="secondary small" onclick="confirmBox('Clear all Math history?','High scores, streak and charts start over.',()=>{state.math.rounds=[];save();render()},'Clear history')">Clear history</button></p></div>`;
 }
