@@ -1,17 +1,18 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>APEX</title>
 <meta name="description" content="APEX — Plan it. Focus. Crack it. By Apurba Laskar.">
-<meta name="theme-color" content="#d4e157">
+<meta name="theme-color" content="#0f0f0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="APEX">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="assets/logo.png">
 <link rel="icon" href="assets/logo.png">
+<script>try{var _s=(JSON.parse(localStorage.getItem("apex_state_v1")||"{}").settings||{});var _t=_s.themeMigratedV3?(_s.theme||"system"):"system";document.documentElement.dataset.theme=_t==="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):_t}catch(e){document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 @font-face{font-family:Poppins;src:url(assets/fonts/Poppins-Regular.ttf);font-weight:400}
@@ -19,7 +20,7 @@
 @font-face{font-family:Poppins;src:url(assets/fonts/Poppins-SemiBold.ttf);font-weight:600}
 @font-face{font-family:Poppins;src:url(assets/fonts/Poppins-Bold.ttf);font-weight:700}
 @font-face{font-family:Poppins;src:url(assets/fonts/Poppins-ExtraBold.ttf);font-weight:800}
-/* APEX APK design — Light is the APK default ("Light is the default; Dark is easier on the eyes at night").
+/* APEX APK design — original 2.8.0 setting is System theme (phone dark = black-brown design, phone light = light design).
    Palette extracted from APK libapp.so code immediates: lime #D4E157, amber #FFDA61,
    blue-grey #90A4AE, green #81C784, purple #BA68C8, indigo #7986CB; logo red #E4312C / yellow #F2C230.
    Dark theme = APK screenshot.png palette (black→brown, lime #D3E157, note #D8E77C, pink #CE6679). */
@@ -147,7 +148,7 @@ function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block"
 function emptyState(msg){return `<div class="empty"><img src="assets/noData.png" alt=""><p>${esc(msg)}</p></div>`}
 const SEED_SUBJECTS=[
 ["Quant (Prelims)",[
-"Speed Maths: Tables 1-25","Speed Maths: Squares 1-40","Speed Maths: Cubes 1-20","Percentage to Fraction Conversion","Simplification","Approximation","BODMAS & Surds Basics",
+"Speed Maths: Tables 1-30","Speed Maths: Squares 1-30","Speed Maths: Tables 1-25","Speed Maths: Squares 1-40","Speed Maths: Cubes 1-20","Percentage to Fraction Conversion","Simplification","Approximation","BODMAS & Surds Basics",
 "Quadratic Equations","Number Series (Missing Number)","Wrong Number Series (Attempt Last)",
 "Ratio & Proportion","Percentage","Average","Mixture & Alligation","Partnership","Problems on Ages",
 "Profit & Loss","Discount","Simple Interest","Compound Interest","SI vs CI",
@@ -174,29 +175,29 @@ const SEED_SUBJECTS=[
 "Critical Reasoning: Assumption","Critical Reasoning: Inference","Critical Reasoning: Conclusion","Critical Reasoning: Strengthen & Weaken","Critical Reasoning: Cause & Effect","Course of Action","Statement & Argument","Passage Based Inference","Decision Making","Analytical Reasoning",
 "Last 5 Years Puzzles (Sanjay Sir)","Sanjay Sir PYQ","Art of Reasoning Zero to Hero (Prelims + Mains)","One Shot Reasoning Revision"]],
 ["English",[
-"Adda247 Zero to Hero (English)","120 Rules of Grammar (Nimisha Bansal)","300 Concepts (Varun Chitra Sir)",
+"300 Concepts (Varun Chitra Sir)","Manzil Batch: Zero Grammar (Varun Chitra Sir)","Grammar Foundation: Parts of Speech","Daily Reading / Editorial + 10 Words","Adda247 Zero to Hero (English)","120 Rules of Grammar (Nimisha Bansal)",
 "Grammar: Noun","Grammar: Pronoun","Grammar: Verb","Grammar: Adverb","Grammar: Adjective","Grammar: Preposition","Grammar: Conjunction","Grammar: Articles","Grammar: Determiners",
 "Grammar: Subject-Verb Agreement","Grammar: Tenses","Grammar: Modal Verbs","Grammar: Voice (Active / Passive)","Grammar: Narration (Direct / Indirect)","Grammar: Question Tags","Grammar: Conditional Sentences","Grammar: Parallelism","Grammar: Modifiers","Grammar: Degrees of Comparison","Grammar: Phrasal Verbs",
 "Reading Comprehension","Cloze Test","Para Jumbles (Attempt Last)","Para Completion","Odd Sentence Out","Sentence Improvement","Sentence Rearrangement","Phrase Replacement","Word Swap","Connector Based Questions","Word Usage",
-"Error Detection","English Vocabulary","Synonyms & Antonyms","Idioms & Phrases","One Word Substitution","Spelling Errors","Fill in the Blanks"]],
+"Mains RC: Long Passage","Error Detection","English Vocabulary","Synonyms & Antonyms","Idioms & Phrases","One Word Substitution","Spelling Errors","Fill in the Blanks"]],
 ["Descriptive (English)",[
 "Email Writing (Varun Sir)","Formal Email Practice","Essay: Universal Format","Essay: Banking & Economy Topics","Essay: Social Issues Topics","Descriptive Practice (IBPS PO)","Descriptive Practice (SBI PO)"]],
 ["GA / Current Affairs",[
 "Current Affairs (Weekly PDF)","Yellow AI Quiz (Next Day)","CA Mock Drill / AI Pro (Kapil Kathpal)","Daily Current Affairs","Current Affairs: Last 3-4 Months","Current Affairs: Last 6 Months",
 "National Affairs","International Affairs","Awards & Honours","Sports News","Books & Authors","Appointments","Obituaries","Government Schemes (Current)","Summits & Conferences","Defence News","Science & Technology News","Economy & Banking News",
-"Static: Important Rivers","Static: Important Lakes","Static: Union Ministries & Ministers","Static: Wildlife Sanctuaries","Static: Wildlife Sanctuaries (North-East)","Static: Tiger Reserves","Static: Tiger Reserves (North-East)","Static: National Parks","Static: Heads of Important Organisations","Static: Heads (North-East)","Static: Digits of Codes (Aadhaar, PAN, Bhu-Aadhaar)","Static: Important Days (PYQ Dates)","Static: Capitals & Currencies","Static: Dams & Power Projects","Static: Airports, Ports & Stadiums"]],
+"Static: Important Rivers","Static: Important Lakes","Static: Union Ministries & Ministers","Static: Wildlife Sanctuaries","Static: Wildlife Sanctuaries (North-East)","Static: Tiger Reserves","Static: Tiger Reserves (North-East)","Static: National Parks","Static: Heads of Important Organisations","Static: Heads (North-East)","Static: Digits of Codes (Aadhaar, PAN, Bhu-Aadhaar)","Static: Important Days (PYQ Dates)","Static: Capitals & Currencies","Static: Dams & Power Projects","Static: Airports, Ports & Stadiums","Static: Tripura (Capital, Rivers, Important Facts)","Static: Awards & Books (Current)"]],
 ["Banking Awareness",[
 "Banking Awareness (Kapil Kathpal) First Round","History of Indian Banking","Reserve Bank of India (RBI)","Monetary Policy (Repo, Reverse Repo, CRR, SLR)","Types of Banks (PSB, Private, RRB, SFB, Payments Bank)","Regional Rural Banks (RRB)","Small Finance Banks & Payments Banks","Co-operative Banks","NBFC",
 "SEBI, NABARD, SIDBI, EXIM","NHB, IRDAI & PFRDA","Payment Systems (NEFT, RTGS, IMPS, UPI)","Cards (Debit, Credit, Prepaid)","KYC & AML","Basel Norms","NPA & SARFAESI","Priority Sector Lending",
 "Financial Inclusion","Jan Dhan & MUDRA","Government Schemes (Banking)","Banking Regulation Act, 1949","Negotiable Instruments Act","Cheques & Demand Drafts","Types of Bank Accounts","Loans & Advances","Interest Rates & Charges",
-"Inflation, GDP & Economic Terms","Money Market & Capital Market","Budget & Economic Survey Terms","Digital Banking & Fintech","Important Banking Days & Themes","Important Days & Themes"]],
+"MSF & Bank Rate","PCA (Prompt Corrective Action)","NPCI & Digital Payments","PMJDY & KYC","Priority Sector: MUDRA & KCC","Inflation, GDP & Economic Terms","Money Market & Capital Market","Budget & Economic Survey Terms","Digital Banking & Fintech","Important Banking Days & Themes","Important Days & Themes"]],
 ["Insurance",[
-"Principles of Insurance","History of Insurance in India","Life Insurance Products","General (Non-Life) Insurance","Health Insurance","Reinsurance","Bancassurance","Govt Insurance Schemes (PMJJBY, PMSBY, Ayushman Bharat)","IRDAI & Insurance Regulation"]],
+"Insurance Basics: Life vs General vs Health","IRDAI: Kaam, Chairman, Head Office","LIC, UIIC, OICL, NIC, New India — Head Office","Term, Endowment, ULIP, Money-back Plans","Premium, Sum Assured, Claim Settlement Ratio","PMJJBY, PMSBY, PMFBY (Fasal Bima)","Insurance Act 1938 & Ombudsman","Solvency Ratio & FDI Limit (Insurance)","Health Insurance: Cashless, TPA, Waiting Period","Principles of Insurance","History of Insurance in India","Life Insurance Products","General (Non-Life) Insurance","Health Insurance","Reinsurance","Bancassurance","Govt Insurance Schemes (PMJJBY, PMSBY, Ayushman Bharat)","IRDAI & Insurance Regulation"]],
 ["Computer Awareness",[
 "Computer Fundamentals (SSC PDF)","Generations of Computers","Computer Hardware","Input & Output Devices","Memory (RAM, ROM, Cache)","Storage Devices","CPU & Microprocessor","Number System (Binary, Hex)","Boolean Logic & Logic Gates",
 "Operating System","Windows Basics","MS Word","MS Excel","MS PowerPoint","MS Access & Database Basics","DBMS Basics","SQL Basics",
 "Internet Basics","Web Browser & Search Engine","Email Basics","Networking (LAN, WAN, Topologies)","Network Protocols & OSI Model","Cyber Security","Virus, Malware & Antivirus",
-"Programming Languages Basics","Keyboard Shortcuts","Computer Abbreviations","Cloud Computing Basics","Mobile & Digital Technology Basics"]],
+"MS Office Shortcuts (Word/Excel/PowerPoint)","Database & Networking Basics (LAN/WAN)","Programming Languages Basics","Keyboard Shortcuts","Computer Abbreviations","Cloud Computing Basics","Mobile & Digital Technology Basics"]],
 ["Mocks & PYQ",[
 "Testbook Mocks (Memory Based)","Oliveboard Mocks","Guidely Mocks","Sectional Mock: Quant","Sectional Mock: Reasoning","Sectional Mock: English","Prelims Full Mock","Mains Full Mock",
 "PYQ: SBI PO","PYQ: IBPS PO","PYQ: SBI Clerk","PYQ: IBPS Clerk","PYQ: RRB Clerk","Mock Analysis & Weak Chapter Redo"]]];
@@ -243,7 +244,7 @@ function mergeBankingSyllabus(s){
  // order: seed subjects first (in seed order), user-added subjects after
  const order={};SEED_SUBJECTS.forEach(([n],i)=>order[n.toLowerCase()]=i);
  s.subjects.sort((a,b)=>((order[(a.name||"").toLowerCase()]??99)-(order[(b.name||"").toLowerCase()]??99)));
- s.syllabusSeedV=2;
+ s.syllabusSeedV=3;
 }
 const SEED_CARDS=[
 ["CRR stands for?","Cash Reserve Ratio",["Capital Reserve Ratio","Credit Reserve Ratio","Cash Recovery Rate"]],
@@ -265,11 +266,11 @@ const SEED_CARDS=[
 const CATEGORIES=["Food","Travel","Shopping","Books","Stationery","Health","Rent","Mobile / Internet","Coaching / Fees","Entertainment","Gift","Salary","Stipend","Pocket Money","Scholarship","Refund","Other"];
 const RESULT_TYPES=["Full Mock Test","Overall / Full mock","Sectional Mock","Sectional Mock: Quant","Sectional Mock: Reasoning","Sectional Mock: English","Prelims Full Mocks","Mains Full Mocks","Class test / short exam","IBPS PO Prelims PYQ","IBPS PO Mains PYQ","IBPS Clerk PYQ","SBI PO PYQ","SBI Clerk PYQ","RRB PO / Clerk PYQ","RBI Assistant PYQ","LIC AAO PYQ","LIC ADO PYQ","NIACL AO PYQ"];
 function defaultState(){return{
- profile:{name:"",institute:"",classProgram:"",targetExam:"",dailyGoalMin:270,onboarded:false},
- settings:{theme:"light",themeMigratedV2:true,autoSync:true,notifPlan:true,notifTasks:true,notifBreak:true,morningSummary:true,morningTime:"06:30",dailyReminder:true,dailyReminderTime:"07:00",pomo:{focus:25,short:5,long:15,longAfter:4,autoBreak:true,vibration:true,keySounds:false}},
+ profile:{name:"",institute:"",classProgram:"",targetExam:"",dailyGoalMin:360,onboarded:false},
+ settings:{theme:"system",themeMigratedV2:true,themeMigratedV3:true,autoSync:true,notifPlan:true,notifTasks:true,notifBreak:true,morningSummary:true,morningTime:"06:30",dailyReminder:true,dailyReminderTime:"07:00",pomo:{focus:25,short:5,long:15,longAfter:4,autoBreak:true,vibration:true,keySounds:false}},
  tasks:[],notes:[],albums:[],photos:[],planSlots:[],timetable:[],
  subjects:SEED_SUBJECTS.map(([name,chs])=>({id:uid(),name,weak:false,chapters:chs.map(n=>({id:uid(),name:n,status:"Not Started",weak:false,revisedRound:0,lastRevised:""}))})),
- revisionRound:1,syllabusSeedV:2,
+ revisionRound:1,syllabusSeedV:3,
  decks:[{id:uid(),name:"Banking GA Notes",cards:SEED_CARDS.map(([q,a,w])=>({id:uid(),q,a,wrongs:w}))}],
  exams:[],results:[],accounts:[],records:[],focusLog:[],attendance:[],
  math:{rounds:[],custom:[],tricksPractised:[],gridsSolved:0,expertGridsSolved:0,duels:0},
@@ -290,8 +291,8 @@ function normalize(raw){
  if(!Array.isArray(s.decks))s.decks=defaultState().decks;
  s.decks=s.decks.filter(d=>d&&typeof d==="object").map(d=>({...d,id:d.id||uid(),name:String(d.name||"Deck"),
   cards:(Array.isArray(d.cards)?d.cards:[]).filter(c=>c&&typeof c==="object").map(c=>({...c,id:c.id||uid(),q:String(c.q||""),a:String(c.a||""),wrongs:Array.isArray(c.wrongs)?c.wrongs:[]}))}));
- /* APK default theme is Light; earlier web builds forced Dark. Migrate once. */
- if(!(raw.settings&&raw.settings.themeMigratedV2)){s.settings.theme="light";s.settings.themeMigratedV2=true}
+ /* Original 2.8.0 (user backup) themeMode is "system"; 2.9.0/2.9.1 forced Light. Restore once. */
+ if(!(raw.settings&&raw.settings.themeMigratedV3)){s.settings.theme="system";s.settings.themeMigratedV2=true;s.settings.themeMigratedV3=true}
  if(raw&&raw.theme&&!raw.settings)s.settings.theme=raw.theme;
  if(raw&&Array.isArray(raw.slots)&&raw.slots.length&&!s.timetable.length)
    s.timetable=raw.slots.map(x=>({id:x.id||uid(),day:x.day==="Daily"?-1:DAYS.indexOf(x.day),start:x.start,end:x.end,title:x.title,subject:""}));
@@ -300,7 +301,7 @@ function normalize(raw){
  if(raw&&typeof raw.notes==="string"&&raw.notes.trim())
    s.notes=[{id:uid(),title:"Notes",body:raw.notes,category:"Notes",albumId:"",ts:Date.now()}];
  (s.subjects||[]).forEach(sub=>{(sub.chapters||[]).forEach(c=>{if(!c.status)c.status=c.done?"Done":"Not Started"})});
- if(!raw||!raw.syllabusSeedV||raw.syllabusSeedV<2)mergeBankingSyllabus(s);
+ if(!raw||!raw.syllabusSeedV||raw.syllabusSeedV<3)mergeBankingSyllabus(s);
  if(!Array.isArray(s.exams))s.exams=[];
  s.exams=s.exams.filter(e=>e&&typeof e==="object");
  s.exams.forEach(e=>{e.id=e.id||uid();e.name=String(e.name||"Exam");e.type=e.type||"General";e.kind=e.kind||"exact";if(!Array.isArray(e.tests))e.tests=[]});
@@ -437,19 +438,19 @@ const BANK_START="2026-12-17",BANK_END="2027-12-31";
 const BANK_WEEKS=[
 ["2026-12-17","2026-12-23","Speed: Tables 1-25, Squares 1-40, Cubes 1-20, % to Fraction, Simplification, Approximation","Saurav Sir Zero to Hero start + Puzzle-Making Trick basics","Adda247 Zero to Hero start","Static 1: Rivers & Lakes + Banking Awareness start (Kapil Kathpal), small notes"],
 ["2026-12-24","2026-12-31","Quadratic Equations, Number Series (Missing Number) + Speed test","Saurav Sir finish, Sanjay Sir Art of Reasoning start","Adda247 finish, 120 Rules of Grammar Rules 1-30","Static 2: Union Ministries & Ministers"],
-["2027-01-01","2027-01-07","Ratio & Proportion (Kaushik Sir)","Sanjay Sir Zero to Hero (Prelims part)","120 Rules 31-60","Static 3: Wildlife Sanctuaries (North-East)"],
-["2027-01-08","2027-01-14","Percentage (Kaushik Sir)","Sanjay Sir continue + One Shot start, 1-2 puzzle sets daily","120 Rules 61-90","Static 4: Tiger Reserves (North-East)"],
-["2027-01-15","2027-01-21","Average — Step 2 complete","Sanjay Sir Zero to Hero complete","120 Rules 91-120 complete","Static 5: Heads of Important Organisations (North-East)"],
-["2027-01-22","2027-01-28","DI: Table DI, Bar DI, Line DI (Kaushik Sir)","Last 5 Years Puzzle (Sanjay Sir) start","Varun Sir 300 Concepts start — add under 120 Rules notes","Static 6: Digits of Codes (Aadhaar, PAN, Bhu-Aadhaar)"],
-["2027-01-29","2027-02-04","DI finish: Pie DI, Caselet DI, Mixed DI","Last 5 Years Puzzle continue","300 Concepts continue","Static 7: Important Days (PYQ dates)"],
-["2027-02-05","2027-02-11","Arithmetic Round 1: Profit & Loss, Simple Interest, Compound Interest","Last 5 Years Puzzle finish","300 Concepts finish + mixed practice","Banking Awareness continue (Kapil Kathpal)"],
-["2027-02-12","2027-02-18","Arithmetic Round 1: Time & Work, Pipes & Cistern, Time Speed & Distance, Train / Boat","Normal Puzzle","Mixed practice (Para Jumble attempt last)","Current Affairs revision (Dec-Jan)"],
-["2027-02-19","2027-02-25","Arithmetic Round 1 finish: Mixture & Alligation, Partnership, Ages","Sanjay Sir PYQ start","Descriptive start: Email (Varun Sir)","Static Awareness 1-7 revision"],
-["2027-02-26","2027-03-04","Arithmetic Round 2: weak chapters, questions khud try karo","Sanjay Sir PYQ continue","Descriptive: Essay (universal format)","February CA Weekly PDFs + Yellow AI Quiz"],
-["2027-03-05","2027-03-11","Arithmetic Round 3 + playlist 2nd time, pehle khud try","Machine Input-Output + Coding-Decoding (learn last, attempt last)","Descriptive practice 2x + Grammar revision","3-4 months CA compilation start"],
-["2027-03-12","2027-03-18","Kaushik Sir PDF questions — pehle khud try, atko toh video","Critical Reasoning start","Mixed sectional practice","Static + Banking Awareness revision, Computer SSC PDF finish"],
-["2027-03-19","2027-03-25","Kaushik Sir Mixed Questions","Critical Reasoning + Puzzle mixed PYQ","Descriptive + mixed practice","CA Mock Drill (AI Pro), 3-4 months CA"],
-["2027-03-26","2027-03-31","Buffer: bacha chapter + weak chapters + notes revision","Weak puzzle types + notes revision","Descriptive final practice + notes revision","GA final revision — 31 Mar Prelims-ready checkpoint"]];
+["2027-01-01","2027-01-10","Speed: Table 1-30, Square 1-30, Cube 1-20, %-Fraction yaad + Simplification, Approximation shuru","Inequality, Direction, Blood Relation basics","Parts of Speech, Tense basics + roz reading shuru (Varun Sir 300 Concepts)","Banking basics + Insurance basics + Static list shuru"],
+["2027-01-11","2027-01-17","Simplification speed, Number Series (Missing), Quadratic intro","Syllogism, Order-Ranking, Coding-Decoding basics","Subject-Verb, Articles, Preposition + 10 shabd roz","GA rotation: Banking / Insurance / Static / Computer / CA"],
+["2027-01-18","2027-01-24","Ratio & Proportion, Percentage","Puzzle intro: floor/box easy set, Seating intro","Pronoun, Adjective, Adverb + Error spotting shuru","Static: Rivers, Lakes, Dams + Insurance: IRDAI, LIC-UIIC"],
+["2027-01-25","2027-01-31","Average, Percentage-Ratio mixed question","Seating Arrangement (linear + circular)","Verb forms, Voice-Narration basics + Cloze intro","Banking: RBI, Repo, CRR-SLR + Computer basics"],
+["2027-02-01","2027-02-07","DI shuru: Table + Bar graph (Kaushik Sir)","Puzzle medium set roz 4-5, Data Sufficiency","RC strategy + Error practice speed","Static pakka + CA weekly PDF aadat"],
+["2027-02-08","2027-02-14","Profit-Loss, Discount","Puzzle: day/month based, Comparison type","Para Jumble (attempt last, pehle concept), Cloze speed","Insurance: PMJJBY, PMSBY, PMFBY + Banking: NPA, UPI"],
+["2027-02-15","2027-02-21","SI-CI, Partnership, Mixture-Alligation","Input-Output + Coding (learn last, ab shuru), Puzzle PYQ shuru","RC timed set, Vocabulary revision week","Computer: MS Office shortcuts + Static revision"],
+["2027-02-22","2027-02-28","Time-Work, Pipe-Cistern, Time-Speed-Distance, Train-Boat","Last 5 saal Puzzle PYQ timed","English PYQ: Error + RC + Cloze mixed","CA revision + Banking/Insurance revision"],
+["2027-03-01","2027-03-07","Arithmetic Round 2: saare chapter mixed, speed badha","119 member PYQ (?) + Normal Puzzle speed","Descriptive: Essay + Email format pakka","CA Mock Drill + Static revision"],
+["2027-03-08","2027-03-14","DI speed: Line + Pie + Caselet, Mains DI halka touch","Puzzle + Seating full speed, mock section roz","RC Mains level halka, Grammar revision","Banking + Insurance revision, Computer revision"],
+["2027-03-15","2027-03-21","Kaushik Sir PDF + Mixed question, playlist 2nd time khud try","Reasoning full sectional mock alternate din","English full sectional mock alternate din","CA 3-4 mahina compilation + Yellow AI Quiz"],
+["2027-03-22","2027-03-28","Weak chapter redo, Wrong Number (attempt last) concept","Weak puzzle type redo, Critical Reasoning intro","Weak grammar topic redo, Descriptive 2 essay","GA final revision + weak topic list saaf"],
+["2027-03-29","2027-03-31","Buffer: naya chapter nahi, full mock + analysis + R2/R3 pure kar","Buffer: full mock + weak list saaf","Buffer: full mock + shabd revision — 1 April se Mains","GA final revision — 31 Mar Prelims-ready checkpoint"]];
 const BANK_MONTHS={
 "2027-04":{phase:"Mains Start",q:["Number System (Kaushik, phir Harshal)","Quadratic / Algebra (Kaushik, phir Harshal)","Mains DI: Arithmetic DI start","Number System + Algebra mixed practice"],r:"Mains-level Puzzle + Critical Reasoning",e:"Descriptive: Email + Essay (universal format)",ga:"3-4 months CA intensive + Banking Awareness revision"},
 "2027-05":{phase:"Mains Core",q:["Mains DI: Caselet / Missing / Logical DI","Mains Arithmetic start (Kaushik, phir Harshal)","Mains DI mixed sets","Arithmetic: Profit-Loss, SI-CI Mains level"],r:"Mains Puzzle sets + Critical Reasoning PYQ",e:"Descriptive practice + Reading Comprehension Mains level",ga:"CA Weekly PDF + Banking Awareness, Yellow AI Quiz"},
@@ -463,7 +464,7 @@ const BANK_MONTHS={
 function bankPhase(ds){
  if(ds<BANK_START||ds>BANK_END)return null;
  const wi=BANK_WEEKS.findIndex(w=>ds>=w[0]&&ds<=w[1]);
- if(wi>=0)return{label:"Banking 2027 Prelims · Week "+(wi+1)+" of 15",week:wi};
+ if(wi>=0)return{label:"Banking 2027 Prelims · Week "+(wi+1)+" of "+BANK_WEEKS.length+" · 8 AM table, 5-6 walk, 6-8:30 practice",week:wi};
  const m=BANK_MONTHS[ds.slice(0,7)];
  if(m)return{label:"Banking 2027 · "+m.phase,month:ds.slice(0,7)};
  return{label:"Banking 2027"};
@@ -489,45 +490,77 @@ function bankSlotsFor(ds){
  const S=(start,end,title,subject,priority)=>({id:"bank-"+ds+"-"+start.replace(":",""),date:ds,start,end,title,subject:subject||"",priority:priority||"High",status:"Pending",bank:true});
  if(ds==="2026-12-31")return[ /* CWC Junior Executive exam day, Agartala — no study slots */
   S("07:30","08:15","CWC Exam Day: call letter (photo laga hua) + original photo ID + ID photocopy check karke bag ready karo",""),
-  S("08:55","10:30","Train: Belonia se Agartala (DMU 75689, timing 30 Dec ko phir confirm hogi)",""),
+  S("08:55","10:30","Train: Belonia se Agartala (DMU 75689)",""),
   S("10:30","11:30","Agartala station se auto: TripuraInfo.com, VIP Road, Lichu Bagan (Music College ke paas)",""),
   S("12:45","13:00","Venue par pahunchna hai — reporting 1:00 PM, gate 1:30 PM band",""),
   S("13:00","17:00","CWC Junior Executive (General) — reporting ke baad exam, 200 MCQ + Descriptive, total 3 ghante","")];
- if(dow===6){ /* Saturday */
-  const mock=ds<"2027-01-29"?"Sectional Mock (Testbook, memory-based)":ds>="2027-03-19"?"Full Mock 1: Testbook (memory-based)":"Full Mock (Testbook, memory-based)";
-  return[S("07:00","09:00",mock,""),
-   S("09:10","10:10","Mock analysis: har wrong/skipped ka reason + weak redo",""),
-   S("10:20","11:05","CA Weekly PDF: smart points, small notes","Current Affairs"),
-   S("11:15","11:45","Computer: SSC video PDF","Computer Awareness"),
-   S("11:55","12:25","Weak topics redo: "+t.q,"Quant","Medium")];
+ const walk=S("17:00","18:00","Ghoomna / Walk (FIX 5-6 PM) — phone par padhai nahi, dimaag fresh kar","","Medium");
+ const diary=S("21:15","21:35","Mistake Diary + kal ka target + chapter khatam hua toh revision chart mein naam/date","","Medium");
+ if(dow===6){ /* Saturday: mock + analysis + R1/R2 revision */
+  return[S("08:00","09:00","Weekly Current Affairs PDF (smart points) + short notes","GA / Current Affairs"),
+   S("09:15","10:15","Full Prelims Mock / Sectional Mock (Oliveboard / Testbook)","Mocks & PYQ"),
+   S("10:30","11:30","Mock analysis: har galat question — concept, calculation ya time? Weak list mein likh","Mocks & PYQ"),
+   S("11:30","12:30","REVISION R1: is hafte khatam hue Quant + Reasoning chapter — bina dekhe formula + 20Q test, score chart mein",""),
+   S("13:30","14:15","REVISION R2: 2 hafta pehle wala chapter — mistake diary + 20Q test",""),
+   S("14:15","15:00","Computer / Insurance / Banking deep topic ya weak chapter catch-up: "+t.ga,"Insurance","Medium"),
+   walk,
+   S("18:00","19:00","Halki revision (chaaho toh) warna pura rest — naya heavy chapter nahi","","Medium"),
+   diary];
  }
- if(dow===0){ /* Sunday */
-  const mock=ds<"2027-02-01"?"Sectional / weak topics revision":ds>="2027-03-19"?"Full Mock 2: Oliveboard / Guidely + analysis":"Full Mock (Oliveboard / Guidely)";
-  return[S("07:00","07:45","Yellow AI Quiz (CA Weekly PDF revision)","Current Affairs"),
-   S("07:55","09:55",mock,""),
-   S("10:05","10:50","Mock analysis + weak topics revision",""),
-   S("11:00","11:30","Catch-up: miss hua block / adhoore notes (max 30 min)","","Medium"),
-   S("11:30","12:00","Next week plan + Done tick + 3 mistakes revision","","Medium")];
+ if(dow===0){ /* Sunday: quiz + mock/PYQ + R1/R3 + weekly review */
+  return[S("08:00","09:00","Yellow AI Quiz (CA) + Static GA revision","GA / Current Affairs"),
+   S("09:15","10:15","Mock 2 / PYQ paper timer ke saath","Mocks & PYQ"),
+   S("10:30","11:15","Analysis + mistake diary week bhar ki ek saath dekh","Mocks & PYQ"),
+   S("11:15","12:15","REVISION R1 English/GA-Insurance (is hafte wala) + R3 (1 mahina pehle wala) — 20Q test, score chart mein",""),
+   S("12:15","13:00","Weekly review: kya hua, kya reh gaya, revision chart bhar, agle hafte ke target likh","","Medium"),
+   walk,
+   S("18:00","19:00","Descriptive practice (Essay / Email badal-badal ke)","Descriptive (English)","Medium"),
+   diary];
  }
- const slots=[
-  S("07:00","08:30","Quant: "+t.q+" — 15m speed + 55m video/notes + 20m practice (notes band)","Quant"),
-  S("08:40","09:55","Reasoning: "+t.r+" — 50m video/notes + 25m timed practice","Reasoning"),
-  S("10:05","11:05","English: "+t.e+" — 40m video/notes + 20m practice","English"),
-  S("11:15","11:45","GA/CA: "+t.ga+" — reading + small notes","Current Affairs"),
-  S("11:45","12:00","Revision: aaj ke notes + 3 mistakes + kal ka starting point","","Medium")];
- const ex=bankExtraMin(ds);
- if(ex>0){
-  const endM=12*60+ex,eh=String(Math.floor(endM/60)).padStart(2,"0"),em=String(endM%60).padStart(2,"0");
-  const label=ds>="2027-04-01"?"Prelims sectional / mixed practice + Descriptive/CA extra":
-   ds>="2027-03-01"?"Extra: Descriptive / CA / mixed practice":
-   ds>="2027-02-01"?"Extra: weak subject practice + mock analysis":"Extra: sabse weak subject practice";
-  slots.push(S("12:00",eh+":"+em,label,"","Medium"));
+ /* Monday-Friday: subah learning, shaam practice. Jan ramp: block chhote, order wahi. */
+ const gaRot={1:["Banking Awareness","Banking: "+t.ga],2:["Insurance","Insurance: "+t.ga],3:["GA / Current Affairs","Static GA: "+t.ga],4:["Computer Awareness","Computer: "+t.ga],5:["GA / Current Affairs","Weekly CA PDF: "+t.ga]}[dow];
+ const mockDay=(dow===3||dow===5); /* Wed + Fri sectional mock */
+ const evening=mockDay?[
+   S("18:00","19:00","Sectional Mock ("+(dow===3?"Quant":"Reasoning / English")+") — timer ke saath","Mocks & PYQ"),
+   S("19:10","19:40","Mock analysis: galat question kyun galat, weak topic likh","Mocks & PYQ"),
+   S("19:40","20:30","Bache subject ki practice: aaj ke topic ke question timer se","")]
+  :[S("18:00","18:50","Quant Practice: aaj ke topic ke 30-40 question, timer ke saath","Quant (Prelims)"),
+   S("19:00","19:50","Reasoning Practice: 4-5 puzzle set / 30 question, timer ke saath","Reasoning"),
+   S("19:50","20:30","English Practice: 25 question (RC/error/cloze) + aaj ke 10 shabd revision","English")];
+ if(ds<"2027-01-15"){ /* Phase A ramp ~6 ghanta */
+  return[S("08:00","09:30","Quant Learning: "+t.q+" — video + notes saath, phir khud try","Quant (Prelims)"),
+   S("09:45","11:15","Reasoning Learning: "+t.r+" — video + notes (puzzle diagram notes mein)","Reasoning"),
+   S("13:00","13:20",gaRot[1]+" — short notes, sirf point",gaRot[0]),
+   S("13:30","15:00","English Learning: "+t.e+" — reading + video/notes + practice","English"),
+   walk,
+   S("18:00","19:30","Practice: aaj jo padha usi ki practice (Quant + Reasoning + English mix, timer se)"+(mockDay?" — sectional mock din":""),""),
+   diary];
  }
- return slots;
+ if(ds<="2027-01-31"){ /* Phase B ramp ~7 ghanta 45 min */
+  return[S("08:00","09:45","Quant Learning: "+t.q+" — 10m speed drill + video/notes + khud try","Quant (Prelims)"),
+   S("10:00","11:45","Reasoning Learning: "+t.r+" — video/notes + 1 puzzle set timer se","Reasoning"),
+   S("13:00","13:30",gaRot[1]+" — short notes, sirf point",gaRot[0]),
+   S("13:30","15:15","English Learning: "+t.e+" — 20m reading/shabd + video/notes + practice","English"),
+   walk,...evening,diary];
+ }
+ /* Phase C full load (1 Feb se, April Mains mein bhi yahi clock) */
+ return[S("08:00","10:00","Quant Learning: "+t.q+" — 10m speed drill + 85m video/notes saath + 25m khud try (notes band)","Quant (Prelims)"),
+  S("10:15","12:15","Reasoning Learning: "+t.r+" — 10m kal ka revision + 85m video/notes + 25m puzzle set timer se","Reasoning"),
+  S("13:00","13:30",gaRot[1]+" — short notes, sirf point",gaRot[0]),
+  S("13:30","15:30","English Learning: "+t.e+" — 20m reading + 10 shabd, 75m video/notes, 25m RC/error practice","English"),
+  walk,...evening,diary];
 }
 function materializeBankDay(ds){
  if(!bankPhase(ds))return;
  if(!state.bankPlan)state.bankPlan={v:1,seeded:{},deleted:{}};
+ /* 31 Dec 2026 naya timetable: 1 Jan 2027 se aage ke purane bank slots (jo complete
+    nahi hue) hata ke naye time par dobara seed karo. Completed history bachi rahegi. */
+ if((state.bankPlan.v||1)<2){
+  const doneDays=new Set(state.planSlots.filter(x=>x.bank&&x.status==="Completed").map(x=>x.date));
+  state.planSlots=state.planSlots.filter(x=>!(x.bank&&x.date>="2027-01-01"&&x.status!=="Completed"&&!doneDays.has(x.date)));
+  Object.keys(state.bankPlan.seeded).forEach(d=>{if(d>="2027-01-01"&&!doneDays.has(d))delete state.bankPlan.seeded[d]});
+  state.bankPlan.v=2;
+ }
  /* 31 Dec 2026 is CWC exam day: replace any earlier sectional-test slots once */
  if(ds==="2026-12-31"&&!state.bankPlan.cwcExamDayFix){
   state.planSlots=state.planSlots.filter(s=>!(s.bank&&s.date===ds));
@@ -1692,7 +1725,7 @@ function importApkBackup(j){
   if(g>0)state.profile.dailyGoalMin=g;}
  if(app.name)state.profile.onboarded=true;
  if(["system","light","dark"].includes(app.themeMode))state.settings.theme=app.themeMode;
- state.settings.themeMigratedV2=true;
+ state.settings.themeMigratedV2=true;state.settings.themeMigratedV3=true;
  if(app.pomodoroWork)state.settings.pomo.focus=+app.pomodoroWork;
  if(app.pomodoroShort)state.settings.pomo.short=+app.pomodoroShort;
  if(app.pomodoroLong)state.settings.pomo.long=+app.pomodoroLong;
